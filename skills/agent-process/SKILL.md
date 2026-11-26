@@ -1,0 +1,26 @@
+---
+name: agent-process
+description: cQAS multi-agent process — plan/architect/code/test flow, the fix, border and spec loops, the escalation template, file ownership, agent context boundaries, core vs. helper modules, adopting an existing project (recover, characterize, baseline, ratchet), and the formats of STATUS.md, glossary, helper index, layer map, contracts, ADRs and quality baseline. Use when running or planning a cQAS task, writing an escalation, running an architect phase, adopting an existing codebase, or editing one of the shared files.
+---
+
+# cQAS agent process
+
+## In one screen
+- **Flow**: plan (human) → architect (human + architect agent: module cuts, contracts, ADRs) → code (module owners) → test and review (test agent, reviewer, doc agent, gates) → done.
+- **Three loops, routed by cause**: bug → fix loop (module owner); contract/border problem → border loop (architect); unclear requirement → spec loop (human). Nothing is fixed by silently widening scope.
+- **Agent borders = module borders.** One agent per module; others visible only through contracts. Aspect agents (test, review, docs) only when they see strictly less. Read-only survey agents are the one exception, during adoption.
+- **Context hygiene**: contract-first dispatch, one-page briefs, fresh short-lived agents, compressed returns, handoffs through files.
+- **One writer per file**: human → requirements; architect phase → map, contracts, ADRs, glossary; orchestrator → STATUS.md; scripts → helper index and quality baseline.
+- **Redraw signal**: 3+ border escalations on one interface.
+- **Existing projects**: recover the documents (architect Mode C + survey agents, every clause marked by source), pin behaviour with characterization tests, baseline the gates, then refactor by ratchet: never worse, shrink on every touch.
+
+## References — read the one you need
+| Need | File |
+|---|---|
+| Phases, loops, file ownership, running the architect phase | `references/agent-process-and-escalation.md` |
+| Where to draw agent borders, roles, core vs. helpers | `references/agent-context-boundaries.md` |
+| Formats of STATUS.md, glossary, helper index, layer map, contracts, ADRs, baseline | `references/shared-files-spec.md` |
+| Writing an escalation | `references/escalation-template.md` |
+| Adopting cQAS on an existing codebase | `references/existing-project-adoption.md` |
+
+To create the shared files in a project, new or existing, use the `init-project` skill.

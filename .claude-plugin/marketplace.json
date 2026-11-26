@@ -1,0 +1,14 @@
+{
+  "name": "cqas-marketplace",
+  "description": "Marketplace for the cQAS code quality agent setup",
+  "owner": {
+    "name": "cQAS"
+  },
+  "plugins": [
+    {
+      "name": "cqas",
+      "source": "./",
+      "description": "Agents, quality rules and process docs for high-quality, small agent-written code"
+    }
+  ]
+}
