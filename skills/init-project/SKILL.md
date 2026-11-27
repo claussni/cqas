@@ -41,5 +41,5 @@ Append `templates/CLAUDE.md.snippet` to the project's `CLAUDE.md` (create it if 
 Leave everything else as placeholders. Module cuts, contracts and the glossary come from the architect phase, and the baseline from a generator script run over the gates, never from guessing.
 
 ## 5. Tell the user what's next
-- **new**: start `claude --agent cqas:architect` and run Mode A (design); it asks the `reviewer` for a Mode B stress test. After that, work in normal sessions and call `@agent-cqas:orchestrator` for implementation.
-- **adopt**: start `claude --agent cqas:architect` and run Mode C (recover). After that, work in normal sessions and call `@agent-cqas:orchestrator` for Phases 1–3. Before Phase 2, set up a script that runs the gates and writes `docs/quality-baseline.md`.
+- **new**: ask `@agent-cqas:architect` for Mode A (design). It works in stops and returns questions for the user at each. Afterwards, `@agent-cqas:orchestrator` runs the implementation.
+- **adopt**: ask `@agent-cqas:architect` for Mode C (recover). It works in stops and returns questions for the user at each. Afterwards, `@agent-cqas:orchestrator` runs Phases 1–3. Before Phase 2, set up a script that runs the gates and writes `docs/quality-baseline.md`.

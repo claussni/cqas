@@ -46,5 +46,4 @@ done < <(find ./agents ./skills -type f -print0)
 
 echo
 echo "cQAS installed to $TARGET (agents are named without the cqas: prefix)."
-echo "First design or adoption run:  claude --agent architect"
-echo "Afterwards, from any session:  @agent-orchestrator <task>"
+echo "Start from any session, e.g.:  @agent-architect Mode C: recover this project"

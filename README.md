@@ -50,34 +50,28 @@ Existing files are skipped unless you pass `--force`. Agents are then named with
 
 ## Use
 
-Two agents lead and dispatch the others: the **architect** and the **orchestrator**. How you start them depends on whether the phase needs a conversation with you:
+Everything runs from a normal `claude` session. Two agents lead and dispatch the others, the **architect** and the **orchestrator**; you call them like any other agent:
+```
+@agent-cqas:architect Mode C: recover this project
+@agent-cqas:orchestrator implement requirement 12 against the frozen contracts
+@agent-cqas:reviewer review my last commit
+```
 
-- **Interactive phases, once per project**: the architect's design (Mode A) and recover (Mode C) phases walk you through decisions step by step. Start them as the lead agent so you can talk to the architect directly:
-  ```bash
-  claude --agent cqas:architect
-  ```
-- **Everything else, in a normal session**: call the leads like any other agent, by @-mention or by asking for them. They run, dispatch their own subagents and return one result:
-  ```
-  @agent-cqas:orchestrator implement requirement 12 against the frozen contracts
-  @agent-cqas:architect Mode B: border escalation in STATUS.md, issue 7
-  @agent-cqas:reviewer review my last commit
-  ```
+**The architect works in stops.** Design and recovery need your decisions, so the architect runs to the next decision point and returns a numbered list of questions. Answer them in your next message; the session resumes the architect with your answers. The open pass is recorded in `docs/architecture.md`, so you can also continue later, in a new session, with `@agent-cqas:architect continue`.
 
-Nesting needs two levels below your session (lead → worker). That is the Claude Code default; if you lower `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH`, keep it at 2 or higher. The worker agents have no `Agent` tool, so they never nest further.
+If you'd rather talk to an agent directly, start it as the main agent instead, e.g. `claude --agent cqas:architect`. It works the same way. For long implementation runs, `claude --agent cqas:orchestrator` keeps your main session's context small.
 
-Leads run from a normal session return into that session's context. For a long implementation run, `claude --agent cqas:orchestrator` keeps your session small instead. Either way, all state lives in the shared files, so switching costs nothing.
+Leads dispatch their own subagents, two levels below your session. That is the Claude Code default; if you lower `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH`, keep it at 2 or higher.
 
 ### Green field: fresh start
 ```bash
 claude                                    # in the new repo
 > /cqas:init-project new                  # shared files + CLAUDE.md section
-> /exit
-claude --agent cqas:architect             # once, interactive
-> Mode A. Requirements are in docs/requirements.md
+> @agent-cqas:architect Mode A. Requirements are in docs/requirements.md
 ```
-The architect proposes module cuts, contracts, glossary and layer map. You decide. It asks the reviewer for a stress test and records ADRs. Confirm the hand-off, and the documents are frozen.
+The architect proposes module cuts, contracts, glossary and layer map, in two stops. You decide. It asks the reviewer for a stress test and records ADRs. Confirm the hand-off, and the documents are frozen.
 
-Then build in normal sessions:
+Then build:
 ```
 > @agent-cqas:orchestrator implement the acceptance criteria in docs/requirements.md
 ```
@@ -86,13 +80,11 @@ Then build in normal sessions:
 ```bash
 claude                                    # in the existing repo
 > /cqas:init-project adopt                # also adds the quality baseline and backlog
-> /exit
-claude --agent cqas:architect             # once, interactive
-> Mode C. Recover the project.
+> @agent-cqas:architect Mode C. Recover the project.
 ```
-Read-only survey agents read your docs and code, one directory each. The architect then drafts the map, contracts and glossary, marking every clause by source (`documented`, `observed`, `conflict`, `suspect`). It walks you through the conflicts first and ends with an adoption ADR.
+Read-only survey agents read your docs and code, one directory each. The architect then drafts the map, contracts and glossary, marking every clause by source (`documented`, `observed`, `conflict`, `suspect`). Over three stops it asks you about the conflicts first, then the cut, and ends with an adoption ADR.
 
-Then continue in normal sessions:
+Then continue:
 ```
 > @agent-cqas:orchestrator Phase 1: characterization tests for <module>
 > @agent-cqas:orchestrator Phase 3: next ratchet target

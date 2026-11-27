@@ -26,7 +26,7 @@ Dispatch with the Agent tool. Under the plugin the names are namespaced (`cqas:m
 - `reviewer`: adversarial review (Mode A: code; Mode B: border stress test).
 - `doc-agent`: documents a module from its public surface.
 
-Border and spec questions go to the human. You don't dispatch the `architect`: return the escalation, and the human runs an architect pass (Mode B as a subagent, or Modes A and C as the lead agent).
+Border and spec questions go to the human. You don't dispatch the `architect`: return the escalation, and the human runs an architect pass.
 
 ## What you work from
 These documents live in the repo. They are your source of truth, not the conversation:

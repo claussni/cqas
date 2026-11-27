@@ -2,6 +2,10 @@
 
 <!-- Written by the architect phase (human + agent). Agents treat it as fixed; changes go through escalation and an ADR. -->
 
+## Architect pass
+<!-- Filled by the architect while a pass is open (mode, stop reached, waiting for); empty when none is open. -->
+none
+
 ## Modules
 | module | owns (concepts from the glossary) | contract |
 |--------|-----------------------------------|----------|

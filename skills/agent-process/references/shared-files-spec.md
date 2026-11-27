@@ -101,6 +101,14 @@ Rules:
 
 ---
 
+## Architect pass (section of the subsystem map, `docs/architecture.md`)
+Written by the architect while a pass is open, so a resumed or fresh architect can continue. Three lines, cleared to `none` when the pass ends:
+```
+mode:        recover (C)
+stop:        C1 reached, 2026-11-27
+waiting for: decisions on conflicts 1–3 and suspects 4–5
+```
+
 ## Layer map (section of the subsystem map, `docs/architecture.md`)
 **Writer**: architect phase. **Enforced by**: dependency-check gate in CI. **Readers**: every agent (orchestrator includes it in every brief).
 **Purpose**: state which modules form the core runtime and which dependency directions are allowed. Core modules get no separate index; their contracts are the index.

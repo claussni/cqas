@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.4 — 2026-11-27
+No special launch needed: everything runs from a normal `claude` session.
+
+- Architect Modes A and C work in stops (A1–A2, C1–C3). Each run ends at a decision point and returns numbered questions; the session resumes it with the answers. The open pass is recorded under `## Architect pass` in `docs/architecture.md`, so a fresh architect can continue.
+- Return format gains `STOP` and `NEXT`.
+- `CLAUDE.md` snippet tells the main session to relay the architect's questions unchanged and resume it, never answer them itself.
+- README, `init-project` next steps and `install.sh` no longer tell users to start the architect with `--agent`; it stays an option.
+
 ## 1.0.3 — 2026-11-27
 - Agent panel shows each running cQAS agent with its mode (`settings.json` + `scripts/subagent-statusline.py`).
 - Leads start every dispatch description with the mode tag, which the panel reads.
