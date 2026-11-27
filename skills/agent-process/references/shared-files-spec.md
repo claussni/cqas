@@ -104,8 +104,8 @@ Rules:
 ## Architect pass (section of the subsystem map, `docs/architecture.md`)
 Written by the architect while a pass is open, so a resumed or fresh architect can continue. Three lines, cleared to `none` when the pass ends:
 ```
-mode:        recover (C)
-stop:        C1 reached, 2026-11-27
+mode:        adopt
+stop:        adopt-1 reached, 2026-11-27
 waiting for: decisions on conflicts 1–3 and suspects 4–5
 ```
 
