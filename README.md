@@ -52,10 +52,21 @@ Existing files are skipped unless you pass `--force`. Agents are then named with
 
 Everything runs from a normal `claude` session. Two agents lead and dispatch the others, the **architect** and the **orchestrator**; you call them like any other agent:
 ```
-@agent-cqas:architect Mode C: recover this project
+@agent-cqas:architect adopt this project
 @agent-cqas:orchestrator implement requirement 12 against the frozen contracts
 @agent-cqas:reviewer review my last commit
 ```
+
+**Modes have plain names.** Name one in the request, or leave it out:
+
+| Agent | Modes |
+|---|---|
+| architect | `design` a new project · `revise` a border after an escalation · `adopt` an existing codebase |
+| reviewer | `code-review` a diff · `stress-test` a module map · `codebase-review` one module as it stands |
+| test-agent | `spec` (default) · `characterization` of existing behaviour |
+| survey-agent | `docs` · `code` (dispatched by the architect, not by you) |
+
+Without a mode, the architect works it out from the repo (an open pass continues; no map yet means `design` or `adopt`) and tells you which it picked.
 
 **The architect works in stops.** Design and recovery need your decisions, so the architect runs to the next decision point and returns a numbered list of questions. Answer them in your next message; the session resumes the architect with your answers. The open pass is recorded in `docs/architecture.md`, so you can also continue later, in a new session, with `@agent-cqas:architect continue`.
 
@@ -67,7 +78,7 @@ Leads dispatch their own subagents, two levels below your session. That is the C
 ```bash
 claude                                    # in the new repo
 > /cqas:init-project new                  # shared files + CLAUDE.md section
-> @agent-cqas:architect Mode A. Requirements are in docs/requirements.md
+> @agent-cqas:architect design this project. Requirements are in docs/requirements.md
 ```
 The architect proposes module cuts, contracts, glossary and layer map, in two stops. You decide. It asks the reviewer for a stress test and records ADRs. Confirm the hand-off, and the documents are frozen.
 
@@ -80,7 +91,7 @@ Then build:
 ```bash
 claude                                    # in the existing repo
 > /cqas:init-project adopt                # also adds the quality baseline and backlog
-> @agent-cqas:architect Mode C. Recover the project.
+> @agent-cqas:architect adopt this project
 ```
 Read-only survey agents read your docs and code, one directory each. The architect then drafts the map, contracts and glossary, marking every clause by source (`documented`, `observed`, `conflict`, `suspect`). Over three stops it asks you about the conflicts first, then the cut, and ends with an adoption ADR.
 
@@ -92,7 +103,7 @@ Then continue:
 Before Phase 2, add a script that runs the gates and writes `docs/quality-baseline.md`. From then on, changes may not add violations, and the baseline shrinks with every fix. Modules are adopted one by one; details in the `agent-process` skill.
 
 ### Seeing the mode
-While cQAS agents run, the agent panel below the prompt shows each one with its mode, for example `cQAS reviewer · B stress test · orders↔billing · 12k tok`. Other agents keep the default row. The plugin ships this as a `subagentStatusLine` default (needs `python3`, plugin install only); your own `subagentStatusLine` setting overrides it.
+While cQAS agents run, the agent panel below the prompt shows each one with its mode, for example `cQAS reviewer · stress-test · orders↔billing · 12k tok`. Other agents keep the default row. The plugin ships this as a `subagentStatusLine` default (needs `python3`, plugin install only); your own `subagentStatusLine` setting overrides it.
 
 ### Gates
 Put the mechanical checks from `docs/quality-appendix.md` into CI: tests, types, lint with the R11 limits, duplication, dependency/layer check with the R16 budget, and a security scan. In adopted projects, compare them against the baseline. The rules work best as failing checks, not prose.

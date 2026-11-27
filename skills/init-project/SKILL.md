@@ -9,8 +9,8 @@ disable-model-invocation: true
 Templates are in `templates/` next to this file. Never overwrite an existing file.
 
 ## 1. Pick the mode
-- **new**: the project has little or no code yet. Next step afterwards: architect Mode A.
-- **adopt**: the project already has a codebase. Next step afterwards: architect Mode C (`references/existing-project-adoption.md` in the `agent-process` skill).
+- **new**: the project has little or no code yet. Next step afterwards: architect design mode.
+- **adopt**: the project already has a codebase. Next step afterwards: architect adopt mode (`references/existing-project-adoption.md` in the `agent-process` skill).
 
 If the user's request doesn't say and the repo has substantial source code, use **adopt** and say so.
 
@@ -41,5 +41,5 @@ Append `templates/CLAUDE.md.snippet` to the project's `CLAUDE.md` (create it if 
 Leave everything else as placeholders. Module cuts, contracts and the glossary come from the architect phase, and the baseline from a generator script run over the gates, never from guessing.
 
 ## 5. Tell the user what's next
-- **new**: ask `@agent-cqas:architect` for Mode A (design). It works in stops and returns questions for the user at each. Afterwards, `@agent-cqas:orchestrator` runs the implementation.
-- **adopt**: ask `@agent-cqas:architect` for Mode C (recover). It works in stops and returns questions for the user at each. Afterwards, `@agent-cqas:orchestrator` runs Phases 1–3. Before Phase 2, set up a script that runs the gates and writes `docs/quality-baseline.md`.
+- **new**: ask `@agent-cqas:architect design this project`. It works in stops and returns questions for the user at each. Afterwards, `@agent-cqas:orchestrator` runs the implementation.
+- **adopt**: ask `@agent-cqas:architect adopt this project`. It works in stops and returns questions for the user at each. Afterwards, `@agent-cqas:orchestrator` runs Phases 1–3. Before Phase 2, set up a script that runs the gates and writes `docs/quality-baseline.md`.

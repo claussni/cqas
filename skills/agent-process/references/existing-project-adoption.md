@@ -8,7 +8,7 @@ The key distinction throughout: **observed behaviour is not intended behaviour.*
 ## Phase 0: Recover (architect phase, run backwards)
 Goal: the documents the orchestrator needs before it may dispatch.
 
-**Roles**: the **architect agent** runs this phase with the human, in Mode C of `agents/architect.md`. It never reads implementation code. Because the orchestrator isn't running yet, the architect dispatches **survey agents** itself (`agents/survey-agent.md`): short-lived and read-only, they report facts with evidence and never propose designs.
+**Roles**: the **architect agent** runs this phase with the human, in adopt mode of `agents/architect.md`. It never reads implementation code. Because the orchestrator isn't running yet, the architect dispatches **survey agents** itself (`agents/survey-agent.md`): short-lived and read-only, they report facts with evidence and never propose designs.
 
 1. **Collect existing documents**: find whatever the project already has: specifications, requirements, plans and roadmaps, ADRs, design docs, READMEs. A survey agent in document mode reads them and returns, per document, a short summary of what it claims: intended behaviour, module boundaries, decisions with their reasons, domain terms, and its apparent date or status (current, superseded, abandoned plan). It reads documents only, no code.
 2. **Survey the code**: a survey agent in code mode per top-level directory (or per subsystem, if a directory is too large) reads code and returns a one-page summary: responsibilities, public entry points, dependencies in and out with their purpose, state, domain terms, tests, hotspots, suspect behaviour. No agent reads the whole codebase. A survey whose scope is too big returns a proposed split instead of skimming.
@@ -21,7 +21,7 @@ Goal: the documents the orchestrator needs before it may dispatch.
    - `suspect`: looks accidental
 5. **Import decisions**: existing ADRs carry over into `adr/` with their original date and a status (still valid, superseded, contradicted by the code). Decisions that are implied by a plan or design doc but never recorded become draft ADRs for the human to confirm. Plans for work not yet done go to the requirements owner, not into contracts.
 6. **Glossary**: collect domain terms from documents and code together. Synonyms, one term used for two concepts, and terms that appear only in documents or only in code are the first hints of a doubled, missing or abandoned module.
-7. **Stress-test**: run the reviewer in Mode B on the *recovered* map. Its scenarios show which borders are weak today; those become the refactor backlog, not something to fix now.
+7. **Stress-test**: run the reviewer's stress test on the *recovered* map. Its scenarios show which borders are weak today; those become the refactor backlog, not something to fix now.
 8. **Adoption ADR**: records the recovered cut, the target cut if different, known violations, which `suspect` behaviours the human decided to keep or drop, and how each `conflict` was resolved.
 
 The human reviews steps 3, 4, 5 and 8, starting with the `conflict` list: each one is either a code bug (fix loop later), a stale document (update the document), or an open question (spec loop). Until a clause is confirmed, the orchestrator treats it as fixed for dispatch, but a test agent may not cite an `observed` or `conflict` clause as the spec for new behaviour.
@@ -46,7 +46,7 @@ Turning on R11, R16, duplication and layer checks against legacy code fails ever
 
 ## Phase 3: Refactor by ratchet
 - **Pick targets by cost, not by ugliness**: rank modules by baseline violations × change frequency (from git history) × escalation count. Refactor where agents actually work.
-- **Codebase review**: once per adoption (then periodically), the reviewer runs Mode C, one module at a time with a fresh context, and returns a ranked list of structural findings. This feeds the backlog in `STATUS.md`; it does not dispatch fixes.
+- **Codebase review**: once per adoption (then periodically), the reviewer runs a codebase review, one module at a time with a fresh context, and returns a ranked list of structural findings. This feeds the backlog in `STATUS.md`; it does not dispatch fixes.
 - **Consolidation tasks** follow the normal brief format with the goal "shrink module X without changing behaviour". Done when characterization tests stay green, the module's baseline entries shrink, and net LOC is negative.
 - **Boy-scout rule inside budgets**: ordinary tasks may remove baseline violations in code they touch, as a separate refactor commit within the task's line budget.
 - **Moving a border** (from the Phase 0 backlog) is a border-loop matter: architect pass, ADR, then dispatch.
@@ -61,11 +61,11 @@ Adoption ends per module, not for the whole project. A module is adopted when:
 Unadopted modules can still be worked on, with the baseline gate and characterization-test rule above.
 
 ## Where this lives in the plugin
-- **`agents/architect.md`**: Mode C runs Phase 0 and dispatches survey agents.
+- **`agents/architect.md`**: adopt mode runs Phase 0 and dispatches survey agents.
 - **`agents/survey-agent.md`**: read-only document and code surveys.
 - **`agents/orchestrator.md`**: dispatch against adoption markers once an adoption ADR exists and conflicts are decided; characterization, consolidation and codebase-review tasks; baseline-aware gates; baseline trend in the final report.
 - **`agents/test-agent.md`**: characterization mode; spec mode may not cite `observed` or `conflict` clauses.
-- **`agents/reviewer.md`**: Mode C, codebase review; Mode A ignores unchanged baseline violations and treats edited characterization tests as gaming.
+- **`agents/reviewer.md`**: codebase-review mode; code-review mode ignores unchanged baseline violations and treats edited characterization tests as gaming.
 - **`code-quality-criteria.md`** (quality-criteria skill): baseline explained under "How to use"; R4 covers baseline growth and edited characterization tests.
 - **`shared-files-spec.md`**: contract format and markers, ADR format with `imported` status, quality-baseline format, adoption and backlog sections in `STATUS.md`, known violations in the layer map.
 - **`agent-context-boundaries.md`**: architect and survey agents added to the roles; survey agents named as the one read-only exception to interface-only reading.

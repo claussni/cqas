@@ -12,7 +12,7 @@ description: cQAS multi-agent process — plan/architect/code/test flow, the fix
 - **Context hygiene**: contract-first dispatch, one-page briefs, fresh short-lived agents, compressed returns, handoffs through files.
 - **One writer per file**: human → requirements; architect phase → map, contracts, ADRs, glossary; orchestrator → STATUS.md; scripts → helper index and quality baseline.
 - **Redraw signal**: 3+ border escalations on one interface.
-- **Existing projects**: recover the documents (architect Mode C + survey agents, every clause marked by source), pin behaviour with characterization tests, baseline the gates, then refactor by ratchet: never worse, shrink on every touch.
+- **Existing projects**: recover the documents (architect adopt mode + survey agents, every clause marked by source), pin behaviour with characterization tests, baseline the gates, then refactor by ratchet: never worse, shrink on every touch.
 
 ## References — read the one you need
 | Need | File |

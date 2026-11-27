@@ -3,37 +3,31 @@
 
 Reads the subagentStatusLine JSON from stdin and writes one override line per
 cQAS row. Other agents keep Claude Code's default row. The mode comes from the
-dispatch description, which cQAS leads start with a tag such as "Mode B: ...".
+dispatch description, which cQAS leads start with a tag such as "stress-test: ...".
 """
 import json
 import re
 import sys
 
-MODES = {
-    "architect": {"A": "design", "B": "border revision", "C": "recover"},
-    "reviewer": {"A": "code review", "B": "stress test", "C": "codebase review"},
-    "survey-agent": {"A": "documents", "B": "code"},
-}
-TAG = re.compile(r"^\s*(?:Mode\s+([A-C])|(spec|characterization))\b[\s:\-–]*", re.I)
+CQAS_AGENTS = {"architect", "orchestrator", "module-owner", "test-agent",
+               "reviewer", "doc-agent", "survey-agent"}
+MODE_WORDS = ("design", "revise", "adopt", "code-review", "stress-test",
+              "codebase-review", "docs", "code", "spec", "characterization")
+TAG = re.compile(r"^\s*(" + "|".join(MODE_WORDS) + r")\s*[:\-–]\s*", re.I)
 
 
 def row(task):
     agent = task.get("agentType") or ""
     if agent.startswith("cqas:"):
         agent = agent[len("cqas:"):]
-    elif agent not in MODES and agent not in ("orchestrator", "module-owner", "test-agent", "doc-agent"):
+    elif agent not in CQAS_AGENTS:
         return None  # not a cQAS agent: keep the default row
 
     text = task.get("description") or task.get("label") or ""
     mode = ""
     m = TAG.match(text)
     if m:
-        letter, word = m.group(1), m.group(2)
-        if letter:
-            letter = letter.upper()
-            mode = f"{letter} {MODES.get(agent, {}).get(letter, '')}".strip()
-        else:
-            mode = word.lower()
+        mode = m.group(1).lower()
         text = text[m.end():]
 
     tokens = task.get("tokenCount") or 0

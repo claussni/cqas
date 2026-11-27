@@ -20,10 +20,10 @@ Your context is the bottleneck of the whole system. Every line of implementation
 Read them when you need them; don't load all of them up front.
 
 ## Your subagents
-Dispatch with the Agent tool. Under the plugin the names are namespaced (`cqas:module-owner`); with a plain install they are bare (`module-owner`). Start every dispatch's short description with the agent's mode, so the agent panel can show it: `Mode A:`, `Mode B:` or `Mode C:` for reviewer, architect and survey agents, `spec:` or `characterization:` for the test agent, and the task id for module owners and the doc agent (e.g. `Mode B: stress test orders↔billing`, `characterization: transport`, `T-14: handler check`).
+Dispatch with the Agent tool. Under the plugin the names are namespaced (`cqas:module-owner`); with a plain install they are bare (`module-owner`). Start every dispatch's short description with the agent's mode, so the agent panel can show it: `code-review:` or `codebase-review:` for the reviewer, `spec:` or `characterization:` for the test agent, and the task id for module owners and the doc agent (e.g. `code-review: T-14`, `characterization: transport`, `T-14: handler check`).
 - `module-owner`: implements one task in one module.
 - `test-agent`: writes tests from spec and interface only.
-- `reviewer`: adversarial review (Mode A: code; Mode B: border stress test).
+- `reviewer`: adversarial review (`code-review` of a diff; `codebase-review` of one module as it stands).
 - `doc-agent`: documents a module from its public surface.
 
 Border and spec questions go to the human. You don't dispatch the `architect`: return the escalation, and the human runs an architect pass.
@@ -84,7 +84,7 @@ You don't decide who may use core; the layer map does. You decide which tasks to
 In a project being adopted (`existing-project-adoption.md`, Phases 1–3), you dispatch three extra task types:
 - **Characterization**: a test agent in characterization mode pins a module's current behaviour. Dispatch it before any refactor of that module.
 - **Consolidation**: a module owner shrinks a module without changing behaviour. Done when the characterization tests stay green, the module's baseline entries shrink, and net lines are negative.
-- **Codebase review**: the reviewer in Mode C, one module per run, fresh context each time. Its findings go into the backlog in `STATUS.md`; you decide what to dispatch from them.
+- **Codebase review**: the reviewer in `codebase-review` mode, one module per run, fresh context each time. Its findings go into the backlog in `STATUS.md`; you decide what to dispatch from them.
 
 Rules:
 - **No refactor without characterization tests.** A module without them may only receive bug fixes. Record per module in `STATUS.md` whether it has them.

@@ -42,7 +42,7 @@ Baseline trend: <violations per rule, R16 ratio, core surface size; current vs. 
 ## Backlog (existing projects only)
 | rank | module | finding (≤ 1 line) | source | proposed task |
 |------|--------|--------------------|--------|---------------|
-| 1 | orders | two responsibilities: pricing and fulfilment | reviewer Mode C | consolidation / border |
+| 1 | orders | two responsibilities: pricing and fulfilment | reviewer codebase-review | consolidation / border |
 
 ## Open issues
 - <one line each; things that are neither tasks nor escalations yet>

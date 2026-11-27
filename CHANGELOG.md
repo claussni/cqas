@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.5 — 2026-11-27
+Modes have plain names instead of letters.
+
+- Architect: `design`, `revise`, `adopt` (was A, B, C); stops `design-1`–`design-2`, `adopt-1`–`adopt-3`. Without a mode in the request, the architect picks one from the repo state and says so.
+- Reviewer: `code-review`, `stress-test`, `codebase-review`. Survey agent: `docs`, `code`. Test agent unchanged (`spec`, `characterization`).
+- Dispatch descriptions and the agent-panel rows use the names.
+
 ## 1.0.4 — 2026-11-27
 No special launch needed: everything runs from a normal `claude` session.
 

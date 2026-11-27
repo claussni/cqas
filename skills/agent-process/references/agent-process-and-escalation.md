@@ -57,7 +57,7 @@ A short loop between human and architect agent (`agents/architect.md`): the huma
 6. **Record an ADR**: chosen cut, rejected alternatives and why, and what would trigger a redraw.
 7. **Hand off and freeze**: map, contracts and ADRs go into the repo; the orchestrator treats them as fixed. Changes come only through the escalation channel and a new architect pass, never mid-task.
 
-For an existing project, steps 1–4 are replaced by recovery from existing documents and survey returns (architect Mode C); steps 5–7 stay.
+For an existing project, steps 1–4 are replaced by recovery from existing documents and survey returns (architect adopt mode); steps 5–7 stay.
 
 Guardrails: time-box the phase (explicit contracts make later revision cheap), and re-run it whenever escalations cluster on one border.
 

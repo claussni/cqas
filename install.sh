@@ -46,4 +46,4 @@ done < <(find ./agents ./skills -type f -print0)
 
 echo
 echo "cQAS installed to $TARGET (agents are named without the cqas: prefix)."
-echo "Start from any session, e.g.:  @agent-architect Mode C: recover this project"
+echo "Start from any session, e.g.:  @agent-architect adopt this project"
