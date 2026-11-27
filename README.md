@@ -65,16 +65,37 @@ Nesting needs two levels below your session (lead → worker). That is the Claud
 
 Leads run from a normal session return into that session's context. For a long implementation run, `claude --agent cqas:orchestrator` keeps your session small instead. Either way, all state lives in the shared files, so switching costs nothing.
 
-### New project
-1. **Set up**: run `/cqas:init-project` (new mode). It creates `STATUS.md`, `docs/architecture.md`, `docs/glossary.md`, `docs/helpers.md`, `docs/quality-appendix.md`, `contracts/` and `adr/`, and adds a cQAS section to `CLAUDE.md`. It never overwrites existing files.
-2. **Architect phase**: run the architect in **Mode A** to settle the module cuts, contracts, glossary and layer map. It asks the `reviewer` for a **Mode B** stress test and records ADRs.
-3. **Build**: run the orchestrator with the requirements and acceptance criteria. It dispatches fresh `module-owner`, `test-agent`, `reviewer` and `doc-agent` subagents, and routes failures to the fix, border or spec loop.
+### Green field: fresh start
+```bash
+claude                                    # in the new repo
+> /cqas:init-project new                  # shared files + CLAUDE.md section
+> /exit
+claude --agent cqas:architect             # once, interactive
+> Mode A. Requirements are in docs/requirements.md
+```
+The architect proposes module cuts, contracts, glossary and layer map. You decide. It asks the reviewer for a stress test and records ADRs. Confirm the hand-off, and the documents are frozen.
 
-### Existing project
-1. **Set up**: run `/cqas:init-project` (adopt mode). It also adds `docs/quality-baseline.md` and the adoption and backlog sections in `STATUS.md`.
-2. **Recover (Phase 0)**: run the architect in **Mode C**. It dispatches read-only `survey-agent`s over your existing docs and each top-level directory, then drafts the map, contracts and glossary. Every clause is marked by its source (`documented`, `observed`, `conflict`, `suspect`) until you confirm it. It walks you through the conflicts first and ends with an adoption ADR.
-3. **Pin and baseline (Phases 1–2)**: the orchestrator dispatches characterization tests per module. Generate the quality baseline with a script that runs the gates.
-4. **Ratchet (Phase 3)**: the orchestrator ranks targets by violations × change frequency × escalations, runs the reviewer in **Mode C** per module, and dispatches consolidation tasks. The baseline only shrinks. Modules are adopted one by one.
+Then build in normal sessions:
+```
+> @agent-cqas:orchestrator implement the acceptance criteria in docs/requirements.md
+```
+
+### Brown field: adopting an existing codebase
+```bash
+claude                                    # in the existing repo
+> /cqas:init-project adopt                # also adds the quality baseline and backlog
+> /exit
+claude --agent cqas:architect             # once, interactive
+> Mode C. Recover the project.
+```
+Read-only survey agents read your docs and code, one directory each. The architect then drafts the map, contracts and glossary, marking every clause by source (`documented`, `observed`, `conflict`, `suspect`). It walks you through the conflicts first and ends with an adoption ADR.
+
+Then continue in normal sessions:
+```
+> @agent-cqas:orchestrator Phase 1: characterization tests for <module>
+> @agent-cqas:orchestrator Phase 3: next ratchet target
+```
+Before Phase 2, add a script that runs the gates and writes `docs/quality-baseline.md`. From then on, changes may not add violations, and the baseline shrinks with every fix. Modules are adopted one by one; details in the `agent-process` skill.
 
 ### Gates
 Put the mechanical checks from `docs/quality-appendix.md` into CI: tests, types, lint with the R11 limits, duplication, dependency/layer check with the R16 budget, and a security scan. In adopted projects, compare them against the baseline. The rules work best as failing checks, not prose.

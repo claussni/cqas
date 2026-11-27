@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.0.2 — 2026-11-27
+- README: quickstart for the green-field (fresh start) and brown-field (adoption) workflows.
+
 ## 1.0.1 — 2026-11-27
 Leads no longer require their own session.
 
