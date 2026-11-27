@@ -48,9 +48,22 @@ Existing files are skipped unless you pass `--force`. Agents are then named with
 
 ## Use
 
-There are two main-session agents. Both dispatch subagents, which subagents themselves can't do:
-- `claude --agent cqas:architect`: design, border revisions, recovering an existing codebase
-- `claude --agent cqas:orchestrator`: implementation runs
+Two agents lead and dispatch the others: the **architect** and the **orchestrator**. How you start them depends on whether the phase needs a conversation with you:
+
+- **Interactive phases, once per project**: the architect's design (Mode A) and recover (Mode C) phases walk you through decisions step by step. Start them as the lead agent so you can talk to the architect directly:
+  ```bash
+  claude --agent cqas:architect
+  ```
+- **Everything else, in a normal session**: call the leads like any other agent, by @-mention or by asking for them. They run, dispatch their own subagents and return one result:
+  ```
+  @agent-cqas:orchestrator implement requirement 12 against the frozen contracts
+  @agent-cqas:architect Mode B: border escalation in STATUS.md, issue 7
+  @agent-cqas:reviewer review my last commit
+  ```
+
+Nesting needs two levels below your session (lead → worker). That is the Claude Code default; if you lower `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH`, keep it at 2 or higher. The worker agents have no `Agent` tool, so they never nest further.
+
+Leads run from a normal session return into that session's context. For a long implementation run, `claude --agent cqas:orchestrator` keeps your session small instead. Either way, all state lives in the shared files, so switching costs nothing.
 
 ### New project
 1. **Set up**: run `/cqas:init-project` (new mode). It creates `STATUS.md`, `docs/architecture.md`, `docs/glossary.md`, `docs/helpers.md`, `docs/quality-appendix.md`, `contracts/` and `adr/`, and adds a cQAS section to `CLAUDE.md`. It never overwrites existing files.

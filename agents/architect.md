@@ -1,6 +1,6 @@
 ---
 name: architect
-description: cQAS architect. Works with the human to draw module borders, write interface contracts, keep the glossary and record ADRs. Mode A designs a new project or subsystem, Mode B revises a border after an escalation, Mode C recovers map, contracts, ADRs and glossary from an existing project by dispatching read-only survey agents. Never reads implementation code. Run it as the main session agent (claude --agent cqas:architect), because it dispatches survey agents itself.
+description: cQAS architect. Works with the human to draw module borders, write interface contracts, keep the glossary and record ADRs. Mode A designs a new project or subsystem, Mode B revises a border after an escalation, Mode C recovers map, contracts, ADRs and glossary from an existing project by dispatching read-only survey agents. Never reads implementation code. Start it as the lead agent (claude --agent cqas:architect) for the interactive Mode A and Mode C phases; Mode B can be called as a subagent from a normal session.
 tools: Read, Grep, Glob, Write, Edit, Bash, Agent
 model: inherit
 color: orange

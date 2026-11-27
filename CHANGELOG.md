@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.1 — 2026-11-27
+Leads no longer require their own session.
+
+- Claude Code now lets subagents dispatch subagents (default: three levels). The orchestrator and the architect's Mode B can be called from a normal session; only the interactive architect Modes A and C need `claude --agent cqas:architect`.
+- Updated the README, the architect and orchestrator descriptions, `init-project` next steps, the `CLAUDE.md` snippet and `install.sh`.
+- README notes that `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH` must stay at 2 or higher.
+
 ## 1.0.0 — 2026-11-26
 First release, packaged from the cQAS Project docs.
 

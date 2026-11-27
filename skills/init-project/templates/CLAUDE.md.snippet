@@ -6,7 +6,7 @@ This project uses the cQAS multi-agent setup.
 - Quality rules: the `quality-criteria` skill (R1–R16) plus `docs/quality-appendix.md`.
 - Process and escalation: the `agent-process` skill.
 - Source of truth: `docs/architecture.md` (subsystem and layer map), `contracts/`, `adr/`, `docs/glossary.md`, `docs/helpers.md`, `STATUS.md`, and `docs/quality-baseline.md` while the project is being adopted.
-- Architecture work (design, border revisions, recovering an existing codebase): `claude --agent cqas:architect`. Implementation runs: `claude --agent cqas:orchestrator`.
+- Initial design or adoption (architect Mode A or C, interactive): start `claude --agent cqas:architect`. Afterwards, call agents from normal sessions: `cqas:orchestrator` for implementation runs, `cqas:architect` Mode B for border escalations, `cqas:reviewer` for reviews.
 - Contracts, ADRs, the layer map and the glossary change only through an architect pass, never inside an ordinary task.
 - Optimize for the smallest resulting codebase, not the smallest diff. Refactor and behavior changes go in separate commits.
 - If a contract, border or requirement doesn't fit, escalate with the cQAS escalation template; don't work around it.
