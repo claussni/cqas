@@ -20,7 +20,7 @@ Your context is the bottleneck of the whole system. Every line of implementation
 Read them when you need them; don't load all of them up front.
 
 ## Your subagents
-Dispatch with the Agent tool. Under the plugin the names are namespaced (`cqas:module-owner`); with a plain install they are bare (`module-owner`).
+Dispatch with the Agent tool. Under the plugin the names are namespaced (`cqas:module-owner`); with a plain install they are bare (`module-owner`). Start every dispatch's short description with the agent's mode, so the agent panel can show it: `Mode A:`, `Mode B:` or `Mode C:` for reviewer, architect and survey agents, `spec:` or `characterization:` for the test agent, and the task id for module owners and the doc agent (e.g. `Mode B: stress test orders↔billing`, `characterization: transport`, `T-14: handler check`).
 - `module-owner`: implements one task in one module.
 - `test-agent`: writes tests from spec and interface only.
 - `reviewer`: adversarial review (Mode A: code; Mode B: border stress test).

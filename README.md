@@ -21,6 +21,8 @@ cqas/
 │   ├── quality-criteria/      # R1–R16 quick reference + full rules, size levers
 │   ├── agent-process/         # loops, escalation, boundaries, file formats, adoption
 │   └── init-project/          # /cqas:init-project — new or adopt mode; creates the shared files
+├── settings.json              # agent-panel rows that show each cQAS agent's mode
+├── scripts/subagent-statusline.py
 ├── install.sh                 # fallback install without the plugin system
 ├── CHANGELOG.md
 └── README.md
@@ -96,6 +98,9 @@ Then continue in normal sessions:
 > @agent-cqas:orchestrator Phase 3: next ratchet target
 ```
 Before Phase 2, add a script that runs the gates and writes `docs/quality-baseline.md`. From then on, changes may not add violations, and the baseline shrinks with every fix. Modules are adopted one by one; details in the `agent-process` skill.
+
+### Seeing the mode
+While cQAS agents run, the agent panel below the prompt shows each one with its mode, for example `cQAS reviewer · B stress test · orders↔billing · 12k tok`. Other agents keep the default row. The plugin ships this as a `subagentStatusLine` default (needs `python3`, plugin install only); your own `subagentStatusLine` setting overrides it.
 
 ### Gates
 Put the mechanical checks from `docs/quality-appendix.md` into CI: tests, types, lint with the R11 limits, duplication, dependency/layer check with the R16 budget, and a security scan. In adopted projects, compare them against the baseline. The rules work best as failing checks, not prose.

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.3 — 2026-11-27
+- Agent panel shows each running cQAS agent with its mode (`settings.json` + `scripts/subagent-statusline.py`).
+- Leads start every dispatch description with the mode tag, which the panel reads.
+
 ## 1.0.2 — 2026-11-27
 - README: quickstart for the green-field (fresh start) and brown-field (adoption) workflows.
 
