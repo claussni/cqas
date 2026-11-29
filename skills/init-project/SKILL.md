@@ -32,7 +32,9 @@ Adopt mode only:
 - keep the "Known violations" section in `docs/architecture.md`; in new mode, delete it
 
 ## 3. CLAUDE.md
-Append `templates/CLAUDE.md.snippet` to the project's `CLAUDE.md` (create it if missing), unless it already has a `## cQAS` section.
+Append `templates/CLAUDE.md.snippet` to the project's `CLAUDE.md` (create it if missing), unless it already has a cQAS block: a `<!-- cqas:begin` marker or a `## cQAS` heading. If it has one, leave it and say so (the `upgrade` mode replaces it).
+
+The snippet's first line, `<!-- cqas:begin X.Y.Z -->`, is the project's version stamp. Write it with the current plugin version (`cqas-version` in the `agent-process` skill). Everything between the markers belongs to cQAS; everything outside them belongs to the project.
 
 ## 4. Fill in only what you can detect
 - The language and the test, lint and type-check commands in `docs/quality-appendix.md`.

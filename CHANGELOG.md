@@ -7,6 +7,13 @@ Modes have plain names instead of letters.
 - Reviewer: `code-review`, `stress-test`, `codebase-review`. Survey agent: `docs`, `code`. Test agent unchanged (`spec`, `characterization`).
 - Dispatch descriptions and the agent-panel rows use the names.
 
+### Project changes
+- CLAUDE.md block: replaced (mode names instead of letters)
+- docs/architecture.md: in an open `## Architect pass`, rename lettered modes and stops (`Mode C`, `C2` → `adopt`, `adopt-2`)
+
+### Rule changes
+- none
+
 ## 1.0.4 — 2026-11-27
 No special launch needed: everything runs from a normal `claude` session.
 
@@ -15,12 +22,31 @@ No special launch needed: everything runs from a normal `claude` session.
 - `CLAUDE.md` snippet tells the main session to relay the architect's questions unchanged and resume it, never answer them itself.
 - README, `init-project` next steps and `install.sh` no longer tell users to start the architect with `--agent`; it stays an option.
 
+### Project changes
+- CLAUDE.md block: replaced (architect works in stops; relay its questions)
+- docs/architecture.md: add section `## Architect pass` if missing
+
+### Rule changes
+- none
+
 ## 1.0.3 — 2026-11-27
 - Agent panel shows each running cQAS agent with its mode (`settings.json` + `scripts/subagent-statusline.py`).
 - Leads start every dispatch description with the mode tag, which the panel reads.
 
+### Project changes
+- none
+
+### Rule changes
+- none
+
 ## 1.0.2 — 2026-11-27
 - README: quickstart for the green-field (fresh start) and brown-field (adoption) workflows.
+
+### Project changes
+- none
+
+### Rule changes
+- none
 
 ## 1.0.1 — 2026-11-27
 Leads no longer require their own session.
@@ -28,6 +54,12 @@ Leads no longer require their own session.
 - Claude Code now lets subagents dispatch subagents (default: three levels). The orchestrator and the architect's Mode B can be called from a normal session; only the interactive architect Modes A and C need `claude --agent cqas:architect`.
 - Updated the README, the architect and orchestrator descriptions, `init-project` next steps, the `CLAUDE.md` snippet and `install.sh`.
 - README notes that `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH` must stay at 2 or higher.
+
+### Project changes
+- CLAUDE.md block: replaced (leads callable from a normal session)
+
+### Rule changes
+- none
 
 ## 1.0.0 — 2026-11-26
 First release, packaged from the cQAS Project docs.

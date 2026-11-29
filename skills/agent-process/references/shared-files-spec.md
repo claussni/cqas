@@ -1,6 +1,24 @@
-# Shared files: STATUS.md, glossary, helper index, layer map, contracts, ADRs, quality baseline
+# Shared files: CLAUDE.md block, STATUS.md, glossary, helper index, layer map, contracts, ADRs, quality baseline
 
 These files carry state between short-lived agents. Ownership is defined in `agent-process-and-escalation.md` (File ownership). Keep each one small: they are read into many contexts, so every line costs. Starter versions are in the `init-project` skill's `templates/` folder.
+
+---
+
+## cQAS block in CLAUDE.md
+**Writer**: the `init-project` skill (new, adopt, upgrade). **Readers**: the main session, the startup check, the orchestrator and architect (version check).
+**Purpose**: tell the main session how to work with cQAS, and record which cQAS version the project files follow.
+
+```markdown
+<!-- cqas:begin 1.0.6 -->
+## cQAS
+...
+<!-- cqas:end -->
+```
+
+Rules:
+- The version in the begin marker is the project's **stamp**. `init-project` writes it, and only an upgrade changes it.
+- The markers delimit what an upgrade may replace. Everything outside them belongs to the project and is never touched.
+- A block without markers (a `## cQAS` heading only) is from before 1.0.6; its version is inferred (`upgrade-path.md`, Projects without a stamp).
 
 ---
 
@@ -44,6 +62,11 @@ Baseline trend: <violations per rule, R16 ratio, core surface size; current vs. 
 |------|--------|--------------------|--------|---------------|
 | 1 | orders | two responsibilities: pricing and fulfilment | reviewer codebase-review | consolidation / border |
 
+## Upgrade 1.0.6 (after an upgrade, until its review is done)
+| module | changed-rule findings | escalations citing changed rules | tasks since upgrade / baseline shrunk | budget exceptions | trigger |
+|--------|-----------------------|----------------------------------|---------------------------------------|-------------------|---------|
+| billing | 2 (R17) | 0 | 3 / yes | 0 | — |
+
 ## Open issues
 - <one line each; things that are neither tasks nor escalations yet>
 ```
@@ -53,6 +76,7 @@ Rules:
 - Done tasks older than the current milestone move to `status-archive/<milestone>.md`, keeping only a count in STATUS.md.
 - Escalations stay until resolved and linked; border-health counts are never reset by hand.
 - The adoption and backlog sections disappear once every module is adopted and the backlog is empty.
+- `## Upgrade <version>` counts, per module, findings and escalations on rules changed since the upgrade, and fires the overhaul triggers in `upgrade-path.md`. It disappears once the review against the new rules has run for every module.
 
 ---
 
@@ -192,6 +216,8 @@ Rules:
 - Decisions implied by old plans or design docs but never recorded start as `proposed`.
 - The architect agent (`agents/architect.md`) repeats this format and the contract markers; keep both in sync.
 
+**Upgrade ADR.** Written by the architect in `revise` mode after an upgrade (`upgrade-path.md`, Step 1). Same format; `context` names the versions (from → to) and the rule changes; `decision` lists the baseline entries added per rule and module, which makes that growth legitimate (R4); `redraw if` holds the open items for the architect and the human.
+
 ---
 
 ## Quality baseline (`docs/quality-baseline.*`, existing projects only)
@@ -208,10 +234,12 @@ generated: <date>   at adoption: <count per rule>
 | D-004 | R8 duplication | orders/total.py:40–71 ↔ billing/sum.py:12–43 | 32 lines | — |
 | L-07 | R5 layer | orders → billing/internal/rates | 1 edge | 0 |
 | G-01 | R16 ratio | domain graph | 1.4 | ≤ 1.0 |
+| F-112 | R16 (1.0.6) | orders → shipping | 1 edge | 0 |
 ```
 
 Rules:
 - Use a linter's native baseline format where one exists; otherwise a wrapper keeps this table and compares fresh gate output against it.
 - A gate passes if every violation is in the baseline and none got worse (a longer function, a higher ratio, a new use of a listed edge).
 - An entry whose violation is gone must be removed in the same commit; CI fails if the baseline lists a violation that no longer exists.
+- Entries added by an upgrade carry the rule and the version that introduced or tightened it, e.g. `R16 (1.0.6)`, and are covered by the upgrade ADR. A project that finished adoption gets the file back for them.
 - The orchestrator reports the trend in STATUS.md; the reviewer doesn't report baseline entries that a diff leaves unchanged.

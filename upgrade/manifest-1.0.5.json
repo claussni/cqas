@@ -1,0 +1,34 @@
+{
+  "version": "1.0.5",
+  "files": [
+    "STATUS.md",
+    "docs/architecture.md",
+    "docs/glossary.md",
+    "docs/helpers.md",
+    "docs/quality-appendix.md"
+  ],
+  "sections": {
+    "docs/architecture.md": [
+      "## Architect pass"
+    ]
+  },
+  "dirs": [
+    "contracts",
+    "adr"
+  ],
+  "adoption": {
+    "files": [
+      "docs/quality-baseline.md"
+    ],
+    "sections": {
+      "STATUS.md": [
+        "## Adoption",
+        "## Backlog"
+      ]
+    }
+  },
+  "changes": {
+    "project": true,
+    "rules": []
+  }
+}
