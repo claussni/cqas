@@ -42,6 +42,8 @@ Rule: **one writer per file.** Decisions are written by whoever owns them, facts
 | Spec-derived and characterization tests | Test agent | — |
 | Module docs | Doc agent | interface findings go to orchestrator/architect |
 
+**Enforcement.** From 1.0.7 the rule is enforced outside the prompts. A plugin `PreToolUse` hook (`scripts/cqas-ownership.py`, map in `hooks/ownership.json`) denies `Edit`, `Write` and `NotebookEdit` on an owned path unless the calling agent is its owner; the main session owns nothing, so the human edits owned files by hand or through the owner. The same hook denies starting the architect from inside a subagent. Shell writes are covered only if the project turns on the sandbox with the owned paths in `denyWrite`, which `init-project` offers. A project may add entries in `.cqas/ownership.json`, never remove them. Details and gaps: `file-ownership-enforcement.md`.
+
 Survey agents write nothing. They report to the architect agent through their returns only.
 
 The doc agent does not own the glossary, status or helper index: it sees one module's public surface at a time, which makes it a good detector but the wrong authority for domain terms or project-wide state.

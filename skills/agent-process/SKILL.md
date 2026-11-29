@@ -5,14 +5,14 @@ description: cQAS multi-agent process — plan/architect/code/test flow, the fix
 
 # cQAS agent process
 
-cqas-version: 1.0.6
+cqas-version: 1.0.7
 
 ## In one screen
 - **Flow**: plan (human) → architect (human + architect agent: module cuts, contracts, ADRs) → code (module owners) → test and review (test agent, reviewer, doc agent, gates) → done.
 - **Three loops, routed by cause**: bug → fix loop (module owner); contract/border problem → border loop (architect); unclear requirement → spec loop (human). Nothing is fixed by silently widening scope.
 - **Agent borders = module borders.** One agent per module; others visible only through contracts. Aspect agents (test, review, docs) only when they see strictly less. Read-only survey agents are the one exception, during adoption.
 - **Context hygiene**: contract-first dispatch, one-page briefs, fresh short-lived agents, compressed returns, handoffs through files.
-- **One writer per file**: human → requirements; architect phase → map, contracts, ADRs, glossary; orchestrator → STATUS.md; scripts → helper index and quality baseline.
+- **One writer per file**: human → requirements; architect phase → map, contracts, ADRs, glossary; orchestrator → STATUS.md; scripts → helper index and quality baseline. Enforced by the ownership hook.
 - **Redraw signal**: 3+ border escalations on one interface.
 - **Existing projects**: recover the documents (architect adopt mode + survey agents, every clause marked by source), pin behaviour with characterization tests, baseline the gates, then refactor by ratchet: never worse, shrink on every touch.
 
@@ -25,7 +25,7 @@ cqas-version: 1.0.6
 | Writing an escalation | `references/escalation-template.md` |
 | Adopting cQAS on an existing codebase | `references/existing-project-adoption.md` |
 | Version stamp, startup check, upgrading a project to a newer cQAS, overhaul triggers | `references/upgrade-path.md` |
-| How file ownership is enforced (hooks, sandbox); design, enforced from 1.0.7 | `references/file-ownership-enforcement.md` |
+| How file ownership is enforced (ownership hook, sandbox), and what is still untested | `references/file-ownership-enforcement.md` |
 | Static skills vs. topic learnings, the learner role; design, implemented from 1.0.8 | `references/skill-layering-and-feedback.md` |
 
 To create the shared files in a project, new or existing, use the `init-project` skill.

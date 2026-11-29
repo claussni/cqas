@@ -14,7 +14,7 @@ import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-TREES = ("agents/", "skills/", "scripts/")
+TREES = ("agents/", "skills/", "scripts/", "hooks/")
 SINGLE = ("CHANGELOG.md",)
 
 

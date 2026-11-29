@@ -21,11 +21,14 @@ cqas/
 │   ├── quality-criteria/      # R1–R16 quick reference + full rules, size levers
 │   ├── agent-process/         # loops, escalation, boundaries, file formats, adoption
 │   └── init-project/          # /cqas:init-project — new, adopt or upgrade mode; creates the shared files
-├── hooks/hooks.json           # startup check: project version and expected files
+├── hooks/
+│   ├── hooks.json             # startup check; file-ownership hook
+│   └── ownership.json         # which agent owns which project file
 ├── upgrade/                   # per-release manifests: expected files, changes, file hashes
 ├── settings.json              # agent-panel rows; hooks for copied installs
-├── scripts/                   # cqas-check.py (startup check), subagent-statusline.py
+├── scripts/                   # cqas-check.py, cqas-ownership.py, subagent-statusline.py
 ├── tests/                     # python3 -m unittest discover -s tests
+├── TESTING.md                 # manual checks that need a live Claude Code session
 ├── dev/manifest-hashes.py     # release helper: file hashes for the manifest
 ├── install.sh                 # fallback install without the plugin system
 ├── CHANGELOG.md
@@ -117,6 +120,24 @@ Each project records the cQAS version it was set up with, as a stamp in its `CLA
 It shows a dry run first, and writes nothing until you say yes. It then replaces the cQAS block, adds missing files and sections without touching existing content, re-baselines the gates for changed rules, and has the architect record an upgrade ADR. It never changes code or tests. A review of the code against the new rules is recommended afterwards, one `codebase-review` per module. It becomes required for a module only when working in it shows the need (`references/upgrade-path.md`).
 
 **Startup check.** A hook runs `scripts/cqas-check.py` when a session starts, and again when the orchestrator or architect starts. In a cQAS project it compares the stamp with the plugin version and checks the expected files. If the project needs the upgrade, you see a one-line message, and the orchestrator and architect wait until it is done. Projects without a cQAS block are skipped at once. The script needs `python3`.
+
+### File ownership
+Every shared file has one writer: the architect owns `docs/architecture.md`, `docs/glossary.md`, `contracts/` and `adr/`; the orchestrator owns `STATUS.md`. A plugin hook enforces this. It denies `Edit`/`Write` on an owned file to every other agent and to the main session, and it denies starting the architect from inside another agent. Nobody but you writes `.claude/` in a cQAS project. When Claude is denied, it asks the owner agent or asks you to make the edit. A project can add entries in `.cqas/ownership.json`, but can't remove any.
+
+The hook doesn't see shell commands. To close that gap, turn on the sandbox with the owned paths in `denyWrite`; `/cqas:init-project` offers the block for `.claude/settings.json`. The escape hatches hold firmly only in **managed settings**, because an agent could in principle edit project settings:
+```json
+{
+  "sandbox": {
+    "enabled": true,
+    "allowUnsandboxedCommands": false,
+    "failIfUnavailable": true,
+    "filesystem": {
+      "denyWrite": ["./contracts/**", "./adr/**", "./docs/architecture.md", "./docs/glossary.md", "./STATUS.md"]
+    }
+  }
+}
+```
+The hook is built from the Claude Code docs and is not yet tested in a live session; see `TESTING.md`.
 
 ### Gates
 Put the mechanical checks from `docs/quality-appendix.md` into CI: tests, types, lint with the R11 limits, duplication, dependency/layer check with the R16 budget, and a security scan. In adopted projects, compare them against the baseline. The rules work best as failing checks, not prose.

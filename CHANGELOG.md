@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.0.7 — 2026-11-29
+File ownership is enforced, not just stated.
+
+- Ownership hook (`scripts/cqas-ownership.py`, map in `hooks/ownership.json`): `PreToolUse` on `Edit`/`Write`/`NotebookEdit` denies writes to an owned file unless the calling agent owns it; the main session owns nothing; `.claude/` and `.cqas/ownership.json` are written by no agent. Projects may add entries in `.cqas/ownership.json`. Missing template files may still be created by `init-project`.
+- The same hook denies starting the architect from inside a subagent.
+- `init-project` offers sandbox settings (`denyWrite` on the owned paths) for the project's `.claude/settings.json`; README shows the managed-settings version. `upgrade` routes edits to owned files through the architect and the orchestrator.
+- `CLAUDE.md` snippet: a denied write to an owned file means ask the owner agent or the user.
+- `TESTING.md`: manual checks for a live session. Design: `references/file-ownership-enforcement.md`.
+
+### Project changes
+- CLAUDE.md block: replaced (denied writes to owned files)
+- .claude/settings.json: sandbox block offered, optional, added by the user
+
+### Rule changes
+- none
+
 ## 1.0.6 — 2026-11-29
 Upgrade path: projects carry a cQAS version stamp, and an `upgrade` mode brings them to a newer release.
 

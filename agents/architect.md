@@ -128,7 +128,7 @@ The escalation, the contracts and ADRs it names, the border-health counts from `
 3. **Check the border's history.** At three or more escalations on the same border, don't patch it again. Propose a redrawn cut, in the same form as design step 2.
 4. **List the affected tasks** so the orchestrator can re-dispatch exactly those.
 
-**After an upgrade** (`init-project upgrade` dispatches you with an upgrade report instead of an escalation): write the **upgrade ADR**: versions from → to, the rule changes, baseline entries added per rule and module (this ADR is what lets the baseline grow, R4), and open items. Then plan the contract-format changes the changelog lists, and return them as `FOR THE HUMAN` items before changing any contract.
+**After an upgrade** (`init-project upgrade` dispatches you with an upgrade report instead of an escalation): make the `docs/architecture.md` edits the report lists (missing sections, lettered modes in an open pass renamed), then write the **upgrade ADR**: versions from → to, the rule changes, baseline entries added per rule and module (this ADR is what lets the baseline grow, R4), and open items. Then plan the contract-format changes the changelog lists, and return them as `FOR THE HUMAN` items before changing any contract.
 
 ## Adopt mode (recovering an existing project)
 This is Phase 0 of `existing-project-adoption.md`. You produce the documents the orchestrator needs, starting from a codebase that doesn't have them.

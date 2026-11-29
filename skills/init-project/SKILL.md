@@ -30,13 +30,29 @@ Both modes:
 
 Adopt mode only:
 - `templates/docs/quality-baseline.md` → `docs/quality-baseline.md`
-- append `templates/STATUS.adoption.md` to `STATUS.md`, before `## Open issues`
-- keep the "Known violations" section in `docs/architecture.md`; in new mode, delete it
+- `STATUS.md` gets `templates/STATUS.adoption.md` inserted before `## Open issues`
+- `docs/architecture.md` keeps the "Known violations" section; in new mode, leave it out
+
+Write each file once, in its final form. `STATUS.md`, `docs/architecture.md`, `docs/glossary.md` and the templates in `contracts/` and `adr/` are owned files: the ownership hook lets the main session create them when they are missing, but not change them afterwards.
 
 ## 3. CLAUDE.md
 Append `templates/CLAUDE.md.snippet` to the project's `CLAUDE.md` (create it if missing), unless it already has a cQAS block: a `<!-- cqas:begin` marker or a `## cQAS` heading. If it has one, leave it and say so (the `upgrade` mode replaces it).
 
 The snippet's first line, `<!-- cqas:begin X.Y.Z -->`, is the project's version stamp. Write it with the current plugin version (`cqas-version` in the `agent-process` skill). Everything between the markers belongs to cQAS; everything outside them belongs to the project.
+
+## 3a. Offer the sandbox settings
+Owned files (contracts, ADRs, the subsystem map, the glossary, `STATUS.md`) are protected from the file tools by the plugin's ownership hook, but not from shell commands. Offer the user this block for the project's `.claude/settings.json`. Show it, and let the user add it by hand: in a cQAS project the hook doesn't let Claude write under `.claude/`.
+```json
+{
+  "sandbox": {
+    "enabled": true,
+    "filesystem": {
+      "denyWrite": ["./contracts/**", "./adr/**", "./docs/architecture.md", "./docs/glossary.md", "./STATUS.md"]
+    }
+  }
+}
+```
+Say that `allowUnsandboxedCommands: false` and `failIfUnavailable: true` hold firmly only in managed settings (README, File ownership). Skip this step if the user declines or the block is already there.
 
 ## 4. Fill in only what you can detect
 - The language and the test, lint and type-check commands in `docs/quality-appendix.md`.
@@ -51,7 +67,7 @@ Leave everything else as placeholders. Module cuts, contracts and the glossary c
 ## Upgrade mode
 Brings an existing cQAS project to the installed version. The design is `references/upgrade-path.md` in the `agent-process` skill (Step 1); this is the procedure. It works in stops: nothing is written before the user says yes.
 
-Never touched: code, tests, characterization tests, and files owned by the architect (`docs/architecture.md` except the `## Architect pass` section's mode names, `contracts/`, `adr/`, `docs/glossary.md`) or by the human (requirements). Changes to those are listed for an architect pass or for the user. Every step is idempotent: a second run changes nothing.
+Never touched: code, tests, characterization tests, and files owned by an agent or by the human (`docs/architecture.md`, `contracts/`, `adr/`, `docs/glossary.md`, `STATUS.md`, requirements). The ownership hook denies such writes from the main session anyway. Changes to those files go to their owner: the architect pass in step 6, the orchestrator on its next run, or the user. Every step is idempotent: a second run changes nothing.
 
 1. **Versions.** The project version is the stamp in `<!-- cqas:begin X.Y.Z -->`. The plugin version is `cqas-version` in the `agent-process` skill. Same version → run step 7 and stop. Project newer → stop: the user must update the plugin. No stamp → infer it:
 
@@ -67,9 +83,11 @@ Never touched: code, tests, characterization tests, and files owned by the archi
 3. **Dry run (stop).** Show one line per change: file, kind (replace block, add file, add section, rename term, for the architect, for the human), what changes. If the project edited text inside the cQAS markers, show the diff between its block and the new snippet. Write nothing; wait for a yes.
 4. **Apply** after the yes:
    - replace everything between the cQAS markers with `templates/CLAUDE.md.snippet` (a block without markers: replace from `## cQAS` to the next `## ` heading, and add the markers); keep everything outside the markers
-   - add missing files from the templates, and missing sections from the template file at the end of the existing file, without changing existing content
-   - rename lettered modes and stops in an open `## Architect pass` (`A`, `B`, `C` → `design`, `revise`, `adopt`; `A1` → `design-1`, `C2` → `adopt-2`), only in that section
+   - add missing files from the templates (creating a missing template file is allowed; the hook denies changing an existing owned file)
+   - missing sections in `docs/architecture.md`, and lettered modes or stops in an open `## Architect pass` (`A`, `B`, `C` → `design`, `revise`, `adopt`; `A1` → `design-1`, `C2` → `adopt-2`): add them to the architect's brief in step 6
+   - missing sections in `STATUS.md`: list them for the orchestrator, which adds them on its next run
+   - offer the sandbox settings (step 3a) if the project doesn't have them
 5. **Re-baseline** for gate-checked rule changes: run the gates and add the new violations to `docs/quality-baseline.md`, tagged with rule and version (`R16 (1.0.6)`); create the file from the template if the project had finished adoption. Remove entries a relaxed rule no longer flags. No gate-checked rule changes → skip.
-6. **Architect pass.** Dispatch `cqas:architect` in `revise` mode with the upgrade report (versions from → to, rule changes, baseline entries added per rule and module, items for the architect). It writes the upgrade ADR and plans any contract-format changes. Relay its questions to the user unchanged, as for any architect stop.
+6. **Architect pass.** Dispatch `cqas:architect` in `revise` mode with the upgrade report (versions from → to, rule changes, baseline entries added per rule and module, the edits to `docs/architecture.md` from step 4, items for the architect). It makes those edits, writes the upgrade ADR and plans any contract-format changes. Relay its questions to the user unchanged, as for any architect stop.
 7. **Stamp and check.** Write the plugin version into the begin marker. Run `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/cqas-check.py"` from the project root; it must report no findings. Commit all of it as one upgrade commit, separate from any code change.
 8. **Report**: files changed, baseline growth per rule, items left for the architect and the user. Always end by recommending the review against the new rules (Step 2 of `upgrade-path.md`) for rules marked `judgement`: one `cqas:reviewer` `codebase-review` run per module, with the changed rules as filter. Give the cost as the number of modules (one fresh reviewer run each, about one module's code in context per run), and say it is recommended, not required, until an overhaul trigger fires.

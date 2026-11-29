@@ -39,7 +39,7 @@ force, upgrade = sys.argv[5] == "1", sys.argv[6] == "1"
 TOKEN = "${CLAUDE_PLUGIN_ROOT}"
 
 def sources():
-    for top in ("agents", "skills", "scripts", "upgrade"):
+    for top in ("agents", "skills", "scripts", "hooks", "upgrade"):
         for d, _, fs in os.walk(os.path.join(src, top)):
             for f in fs:
                 if "__pycache__" not in d:

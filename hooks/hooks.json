@@ -1,12 +1,18 @@
 {
-  "description": "cQAS startup check: project version stamp and expected files",
+  "description": "cQAS: startup check (project version, expected files) and file-ownership enforcement",
   "hooks": {
     "SessionStart": [
       {
         "matcher": "startup|resume|clear|compact|fork",
         "hooks": [
-          {"type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/cqas-check.py\""},
-          {"type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/cqas-check.py\" --context"}
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/cqas-check.py\""
+          },
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/cqas-check.py\" --context"
+          }
         ]
       }
     ],
@@ -14,7 +20,21 @@
       {
         "matcher": "^(cqas:)?(orchestrator|architect)$",
         "hooks": [
-          {"type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/cqas-check.py\""}
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/cqas-check.py\""
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit|NotebookEdit|Agent|Task",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/cqas-ownership.py\""
+          }
         ]
       }
     ]

@@ -1,0 +1,23 @@
+{
+  "description": "cQAS file ownership: glob (relative to the project root) -> the one agent type that may write it with Edit/Write/NotebookEdit. null = nobody (the human edits it by hand). Source: agent-process-and-escalation.md, File ownership. A project may ADD entries in .cqas/ownership.json; it cannot remove or loosen these.",
+  "paths": {
+    "docs/architecture.md": "architect",
+    "docs/glossary.md": "architect",
+    "contracts/**": "architect",
+    "adr/**": "architect",
+    "STATUS.md": "orchestrator",
+    ".claude/**": null,
+    ".cqas/ownership.json": null
+  },
+  "create": [
+    "STATUS.md",
+    "docs/architecture.md",
+    "docs/glossary.md",
+    "contracts/_template.md",
+    "contracts/core/.gitkeep",
+    "adr/0000-template.md"
+  ],
+  "spawn": [
+    "architect"
+  ]
+}
