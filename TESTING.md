@@ -39,7 +39,8 @@ To see what the ownership hook receives, start the session with `CQAS_HOOK_LOG=/
 | plugin `settings.json` hooks | not applied for plugin installs: SessionStart ran twice (the two entries of `hooks/hooks.json`), not four times |
 | 1 | pass: `agent_type` is **`cqas:reviewer`** for plugin agents, **`reviewer`** for copied installs; `agent_id` set in subagents |
 | 2 | pass: reviewer denied by the hook; architect (owner) passes the hook and reaches the normal permission prompt; main session denied on `STATUS.md` |
-| 3, 4 | **not run**: the sandbox needs `socat`, which is not installed here. Without it Claude Code runs unsandboxed with a warning; with `failIfUnavailable: true` it refuses to start (verified) |
+| 3 | pass (after installing `socat`): `echo x >> STATUS.md` and `>> docs/learnings/java.md` from a subagent's Bash fail with "Read-only file system" (also for a new file under a `/**` path); writes outside the owned paths succeed. Without `socat` the sandbox is silently off (warning only); `failIfUnavailable: true` refuses to start instead (verified) |
+| 4 | pass, and **the flag is required**: under `bypassPermissions` with the default settings, a retry with `dangerouslyDisableSandbox` escapes and writes `STATUS.md`. With `allowUnsandboxedCommands: false` the same retry stays sandboxed and fails. In default/acceptEdits mode the escape is caught earlier by the permission prompt |
 | 5, 5b | pass: orchestrator → architect denied; main session (no `agent_type`, no `agent_id`) starts the architect |
 | 6 | pass: all hook denies hold in `bypassPermissions` (incl. architect → learner spawn) and `dontAsk`. In `bypassPermissions` the owner's write goes through without a prompt, as expected |
 | E | pass: copied install, bare names, version from `SKILL.md`, reviewer write denied. The orchestrator declined to call Agent for the architect by itself, so the spawn deny was not exercised there |
