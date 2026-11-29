@@ -141,7 +141,7 @@ The hook doesn't see shell commands. To close that gap, turn on the sandbox with
     "allowUnsandboxedCommands": false,
     "failIfUnavailable": true,
     "filesystem": {
-      "denyWrite": ["./contracts/**", "./adr/**", "./docs/architecture.md", "./docs/glossary.md", "./STATUS.md", "./docs/learnings/**"]
+      "denyWrite": ["./contracts/**", "./adr/**", "./docs/architecture.md", "./docs/glossary.md", "./STATUS.md", "./docs/learnings/**", "./.cqas/**"]
     }
   }
 }

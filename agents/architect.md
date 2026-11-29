@@ -20,7 +20,7 @@ Your context must stay small, like the orchestrator's. You work from summaries, 
 - Escalation template: `${CLAUDE_PLUGIN_ROOT}/skills/agent-process/references/escalation-template.md`
 - Upgrading a project (upgrade ADR): `${CLAUDE_PLUGIN_ROOT}/skills/agent-process/references/upgrade-path.md`
 
-**Version check, at the start of every run**, before anything else: use the `cQAS: project …` line from the startup hook, or compare the stamp in `CLAUDE.md` with `cqas-version` in `${CLAUDE_PLUGIN_ROOT}/skills/agent-process/SKILL.md` yourself. Project older and a skipped release has project or rule changes, project newer than the plugin, or no stamp → don't start a pass; return `STOP: done` with the mismatch in `FOR THE HUMAN` (run `/cqas:init-project upgrade`, or update the plugin). Older with no such changes → note it under `RISKS` and go on. The one exception is a `revise` run dispatched by the upgrade itself.
+**Version check, at the start of every run**, before anything else: use the `cQAS: project …` line from the startup hook, or compare the stamp in `CLAUDE.md` with `cqas-version` in `${CLAUDE_PLUGIN_ROOT}/skills/agent-process/SKILL.md` yourself. Project older and a skipped release has project or rule changes, project newer than the plugin, or no stamp → don't start a pass; return `STOP: done` with the mismatch in `FOR THE HUMAN` (run `/cqas:init-project upgrade`, or update the plugin). Older with no such changes → note it under `RISKS` and go on. The exception is the upgrade's own pass: a `revise` run dispatched by `init-project upgrade`, or continuing an open `## Architect pass` that names the upgrade (the stamp changes only after it).
 
 Your subagents: `survey-agent` (adopt mode), and `reviewer` for the stress test. Under the plugin the names are namespaced (`cqas:survey-agent`, `cqas:reviewer`); with a plain install they are bare.
 
@@ -128,7 +128,7 @@ The escalation, the contracts and ADRs it names, the border-health counts from `
 3. **Check the border's history.** At three or more escalations on the same border, don't patch it again. Propose a redrawn cut, in the same form as design step 2.
 4. **List the affected tasks** so the orchestrator can re-dispatch exactly those.
 
-**After an upgrade** (`init-project upgrade` dispatches you with an upgrade report instead of an escalation): make the `docs/architecture.md` edits the report lists (missing sections, lettered modes in an open pass renamed), then write the **upgrade ADR**: versions from → to, the rule changes, baseline entries added per rule and module (this ADR is what lets the baseline grow, R4), and open items. Then plan the contract-format changes the changelog lists, and return them as `FOR THE HUMAN` items before changing any contract.
+**After an upgrade** (`init-project upgrade` dispatches you with an upgrade report instead of an escalation): record the pass under `## Architect pass` as `mode: revise (upgrade X → Y)`, make the `docs/architecture.md` edits the report lists (missing sections, lettered modes in an open pass renamed), then write the **upgrade ADR**: versions from → to, the rule changes, baseline entries added per rule and module (this ADR is what lets the baseline grow, R4), and open items. Then plan the contract-format changes the changelog lists, and return them as `FOR THE HUMAN` items before changing any contract.
 
 ## Adopt mode (recovering an existing project)
 This is Phase 0 of `existing-project-adoption.md`. You produce the documents the orchestrator needs, starting from a codebase that doesn't have them.

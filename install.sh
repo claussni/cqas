@@ -51,7 +51,7 @@ def known_hashes():
     out = {}
     for m in glob.glob(os.path.join(src, "upgrade", "manifest-*.json")):
         for path, sha in json.load(open(m)).get("hashes", {}).items():
-            out.setdefault(path, set()).add(sha)
+            out.setdefault(path, set()).update(sha if isinstance(sha, list) else [sha])
     return out
 
 def as_source(text):
@@ -62,7 +62,7 @@ def sha(data):
     return hashlib.sha256(data.encode()).hexdigest()
 
 released = known_hashes() if upgrade else {}
-edited = []
+edited, skipped = [], 0
 for rel in sources():
     text = open(os.path.join(src, rel), encoding="utf-8").read()
     new = text.replace(TOKEN, root_ref)
@@ -78,6 +78,7 @@ for rel in sources():
                     edited.append(dest)
                 else:
                     print("skip (exists): " + dest)
+                    skipped += 1
                 continue
         print("updated: " + dest)
     else:
@@ -86,6 +87,9 @@ for rel in sources():
     with open(dest, "w", encoding="utf-8") as f:
         f.write(new)
 
+if skipped:
+    print(f"\n{skipped} existing files differ from this release and were skipped. To update an earlier"
+          "\ncQAS install, rerun with --upgrade; a partial update leaves old agents with new hooks.")
 if edited:
     print("\nLocally edited, left as they are (compare with the new version, or rerun with --force):")
     for d in edited:
@@ -106,7 +110,12 @@ for key, val in new.items():
     if key == "hooks":
         hooks = cur.setdefault("hooks", {})
         for event, groups in val.items():
+            ours = lambda g: "cqas-" in json.dumps(g)
             have = hooks.setdefault(event, [])
+            stale = [g for g in have if ours(g) and g not in groups]
+            if stale:  # an earlier cQAS release's entry: replaced, not kept beside the new one
+                have[:] = [g for g in have if g not in stale]
+                added.append("hooks." + event + " (replaced)")
             for g in groups:
                 if g not in have:
                     have.append(g); added.append("hooks." + event)

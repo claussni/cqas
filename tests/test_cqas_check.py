@@ -158,6 +158,35 @@ class CheckTest(unittest.TestCase):
         self.assertEqual(r.returncode, 2)
         self.assertIn("lettered modes", r.stderr)
 
+    def test_c2_in_an_open_pass_is_not_a_lettered_mode(self):
+        self.project_files(arch_pass="mode:        adopt\nstop:        adopt-2 reached\n"
+                                     "waiting for: decision on the C2 billing border")
+        self.assertEqual(self.run_check().returncode, 0)
+
+    def test_adopted_with_a_date_counts_as_adopted(self):
+        self.project_files()
+        write(self.project, "adr/0001-adoption.md", "# ADR 0001: adoption\n")
+        write(self.project, "STATUS.md", "# Status\n\n## Adoption\n"
+              "| module | char. tests | clauses | baseline | state |\n|---|---|---|---|---|\n"
+              "| module-x | yes | 0 / 0 | 0 | adopted (2026-11-29) |\n")
+        self.assertEqual(self.run_check().returncode, 0)
+        with open(os.path.join(self.project, "STATUS.md"), "a") as f:
+            f.write("| modules | yes | 1 / 0 | 2 | adopting |\n")
+        self.assertEqual(self.run_check().returncode, 2)
+
+    def test_incomplete_copied_install_stops(self):
+        os.remove(os.path.join(self.root, ".claude-plugin/plugin.json"))
+        write(self.root, "skills/agent-process/SKILL.md", "# old skill without a version\n")
+        self.project_files()
+        r = self.run_check()
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("install.sh with --upgrade", r.stderr)
+
+    def test_context_entry_silent_on_warnings(self):
+        self.plugin("1.0.6", [manifest("1.0.5", project=True), manifest("1.0.6")])
+        self.project_files(stamp="1.0.5")
+        self.assertEqual(self.run_check(args=["--context"]).stdout, "")
+
     def test_adoption_files_checked_only_while_adopting(self):
         self.project_files()
         write(self.project, "adr/0001-adoption.md", "# ADR 0001: adoption of the codebase\n")
@@ -213,6 +242,8 @@ class CheckTest(unittest.TestCase):
         write(self.root, "skills/agent-process/SKILL.md", "# x\n\ncqas-version: 1.0.6\n")
         self.project_files()
         self.assertEqual(self.run_check().returncode, 0)
+        self.project_files(stamp="1.0.4")
+        self.assertIn("(/init-project upgrade)", self.run_check().stderr)
 
 
 if __name__ == "__main__":

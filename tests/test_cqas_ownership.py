@@ -25,11 +25,14 @@ class OwnershipTest(unittest.TestCase):
         with open(path, "w", encoding="utf-8") as f:
             f.write(text)
 
-    def hook(self, tool, agent=None, **tool_input):
+    def hook(self, tool, agent=None, lead=False, cwd=None, **tool_input):
+        """agent: the caller's agent_type; lead: a main session started with --agent (no agent_id)."""
         data = {"hook_event_name": "PreToolUse", "tool_name": tool, "tool_input": tool_input,
-                "cwd": self.project}
+                "cwd": cwd or self.project}
         if agent:
             data["agent_type"] = agent
+            if not lead:
+                data["agent_id"] = "a1b2c3"
         env = dict(os.environ, CLAUDE_PROJECT_DIR=self.project, CLAUDE_PLUGIN_ROOT=REPO)
         r = subprocess.run([sys.executable, SCRIPT], input=json.dumps(data), env=env,
                            capture_output=True, text=True, timeout=10)
@@ -112,6 +115,31 @@ class OwnershipTest(unittest.TestCase):
 
     def test_spawn_architect_from_main_session_allowed(self):
         self.assertIsNone(self.hook("Agent", None, subagent_type="cqas:architect", prompt="x"))
+
+    def test_lead_session_may_spawn_architect_and_learner(self):
+        for target in ("cqas:architect", "cqas:learner"):
+            self.assertIsNone(self.hook("Agent", "cqas:orchestrator", lead=True, subagent_type=target))
+
+    def test_lead_session_owner_writes(self):
+        self.assertIsNone(self.hook("Write", "cqas:orchestrator", lead=True, file_path="STATUS.md"))
+
+    def test_other_plugins_agent_is_not_the_owner(self):
+        self.assertDenied(self.hook("Edit", "otherplugin:architect", file_path="contracts/x.md"))
+
+    def test_case_variants_are_matched(self):
+        self.assertDenied(self.hook("Edit", "module-owner", file_path="CONTRACTS/x.md"))
+        self.assertDenied(self.hook("Edit", "module-owner", file_path="Status.md"))
+
+    def test_worktree_paths_are_checked(self):
+        wt = os.path.join(self.project, ".claude", "worktrees", "agent-1")
+        os.makedirs(wt)
+        self.write(".claude/worktrees/agent-1/.git", "gitdir: x\n")
+        os.makedirs(os.path.join(self.project, ".git"))
+        out = self.hook("Edit", "module-owner", cwd=wt, file_path=f"{wt}/contracts/x.md")
+        self.assertDenied(out, "contracts/x.md", "architect")
+        self.assertIsNone(self.hook("Edit", "module-owner", cwd=wt, file_path=f"{wt}/src/a.py"))
+        self.assertIsNone(self.hook("Edit", "architect", cwd=wt, file_path=f"{wt}/adr/0001-x.md"))
+        self.assertDenied(self.hook("Edit", "architect", file_path=".claude/settings.json"))
 
     def test_spawn_other_agents_from_subagent_allowed(self):
         self.assertIsNone(self.hook("Agent", "cqas:architect", subagent_type="cqas:reviewer"))

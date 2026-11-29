@@ -33,7 +33,9 @@ def load(path):
 
 
 def bare(name):
-    return (name or "").split(":", 1)[-1]
+    """cQAS agent name without the plugin namespace; other plugins' agents keep theirs."""
+    name = name or ""
+    return name[len("cqas:"):] if name.startswith("cqas:") else name
 
 
 def glob_regex(pattern):
@@ -63,18 +65,39 @@ def ownership(root, project):
     return entries, set(plugin.get("create", [])), {bare(a) for a in plugin.get("spawn", [])}
 
 
+def inside(path, base):
+    rel = os.path.relpath(path, base)
+    return not (rel == ".." or rel.startswith(".." + os.sep))
+
+
 def project_relative(path, project, cwd):
+    """Path relative to the checkout it is in: the project, or a git worktree of it
+    (e.g. an agent with isolation: worktree), so the map applies there too.
+    Lower-cased, so case-insensitive file systems can't be used to slip past it."""
     if not path:
-        return None
+        return None, None
     full = os.path.realpath(os.path.join(cwd or project, path))
-    base = os.path.realpath(project)
-    rel = os.path.relpath(full, base)
-    return None if rel == ".." or rel.startswith(".." + os.sep) else rel.replace(os.sep, "/")
+    project = os.path.realpath(project)
+    cwd = os.path.realpath(cwd) if cwd else project
+    base, d = None, os.path.dirname(full)
+    while True:
+        if os.path.exists(os.path.join(d, ".git")) and (inside(d, project) or d == cwd):
+            base = d
+            break
+        parent = os.path.dirname(d)
+        if parent == d:
+            break
+        d = parent
+    if base is None:
+        base = project if inside(full, project) else (cwd if inside(full, cwd) else None)
+    if base is None:
+        return None, full
+    return os.path.relpath(full, base).replace(os.sep, "/").lower(), full
 
 
 def owners_of(rel, entries):
     """Owners per matching entry; every matching entry must allow the caller."""
-    return [o if isinstance(o, list) else [o] for g, o in entries if glob_regex(g).match(rel)]
+    return [o if isinstance(o, list) else [o] for g, o in entries if glob_regex(g.lower()).match(rel)]
 
 
 def deny(reason):
@@ -88,7 +111,7 @@ def deny(reason):
 def check_write(hook, project, entries, create):
     tool_input = hook.get("tool_input") or {}
     path = tool_input.get("file_path") or tool_input.get("notebook_path")
-    rel = project_relative(path, project, hook.get("cwd"))
+    rel, full = project_relative(path, project, hook.get("cwd"))
     if rel is None:
         return 0
     matches = owners_of(rel, entries)
@@ -97,8 +120,7 @@ def check_write(hook, project, entries, create):
     agent = bare(hook.get("agent_type"))
     if agent and all(agent in {bare(o) for o in owners if o} for owners in matches):
         return 0
-    full = os.path.join(project, rel)
-    if not agent and rel in create and not os.path.exists(full):
+    if not agent and rel in {c.lower() for c in create} and not os.path.exists(full):
         return 0  # init-project creating a missing template file from the main session
     named = sorted({bare(o) for owners in matches for o in owners if o})
     caller = f"the {agent} agent" if agent else "the main session"
@@ -113,8 +135,9 @@ def check_write(hook, project, entries, create):
 
 def check_spawn(hook, spawn_only):
     target = bare((hook.get("tool_input") or {}).get("subagent_type"))
-    caller = bare(hook.get("agent_type"))
-    if caller and target in spawn_only:
+    # agent_id is set only inside a subagent; a main session started with --agent has
+    # agent_type but no agent_id, and is the human's own session.
+    if hook.get("agent_id") and target in spawn_only:
         return deny(f"cQAS: only the human's main session starts the {target}. Return the request "
                     f"(an escalation or a suggestion) to the human instead of dispatching it.")
     return 0

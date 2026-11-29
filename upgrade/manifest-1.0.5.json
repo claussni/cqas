@@ -46,7 +46,10 @@
     "skills/agent-process/references/agent-process-and-escalation.md": "699038ba4f55dfe4cedfd9c656ab8afa8d16ec3057059332b676976d20963165",
     "skills/agent-process/references/escalation-template.md": "03a43e9393c597c0607b143acda0b4d8892a2ff893a8cf93d959e8034c6d5eb4",
     "skills/agent-process/references/existing-project-adoption.md": "ef2e7ef4a2ce3455b1e2180f39e8b3822c9ad948ebc8fbab94f05cf3eae8bd6f",
-    "skills/agent-process/references/shared-files-spec.md": "63a82219c7a2fda967d0bbb6e5171d96a3e02f81eda43588433786329e4e5e11",
+    "skills/agent-process/references/shared-files-spec.md": [
+      "63a82219c7a2fda967d0bbb6e5171d96a3e02f81eda43588433786329e4e5e11",
+      "a78b2b02a34d196d4cc058c85354bfdff0f3da5851622237625e44ddf95053e3"
+    ],
     "skills/init-project/SKILL.md": "2424c09f88ecd4088d7e0a7c298211b4e56a913a28d53decbbdbde414877e125",
     "skills/init-project/templates/CLAUDE.md.snippet": "b2b323d751231d0cdc26661ce76fae36af49465469ac7a7562776c592c5a7c58",
     "skills/init-project/templates/STATUS.adoption.md": "d21673ae173aaf6617a00f8b7fa852a0e3f34295049be873e6984a648e1cd62e",

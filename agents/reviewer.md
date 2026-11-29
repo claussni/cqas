@@ -66,7 +66,7 @@ You don't see the author's transcript or reasoning. Read only the code in the di
 
 Ignore pure style matters that a linter could catch. The gates handle those.
 
-**After an upgrade** (`STATUS.md` has an `## Upgrade <version>` section): apply rules changed since then to the diff and the code it touches, and tag those findings with rule and version, e.g. `[R17 (1.0.6)]`. The orchestrator counts them.
+**After an upgrade** (`STATUS.md` has an `## Upgrade <version>` section): apply rules changed since then to the diff and the code it touches, and tag those findings with rule and version, e.g. `[R11 (1.0.9)]`. The orchestrator counts them.
 
 ### Baseline violations (projects being adopted)
 Tell old debt from new damage:

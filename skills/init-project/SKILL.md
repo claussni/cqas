@@ -47,8 +47,10 @@ Owned files (contracts, ADRs, the subsystem map, the glossary, `STATUS.md`, the 
 {
   "sandbox": {
     "enabled": true,
+    "allowUnsandboxedCommands": false,
+    "failIfUnavailable": true,
     "filesystem": {
-      "denyWrite": ["./contracts/**", "./adr/**", "./docs/architecture.md", "./docs/glossary.md", "./STATUS.md", "./docs/learnings/**"]
+      "denyWrite": ["./contracts/**", "./adr/**", "./docs/architecture.md", "./docs/glossary.md", "./STATUS.md", "./docs/learnings/**", "./.cqas/**"]
     }
   },
   "permissions": {
@@ -56,11 +58,11 @@ Owned files (contracts, ADRs, the subsystem map, the glossary, `STATUS.md`, the 
   }
 }
 ```
-Say that `allowUnsandboxedCommands: false` and `failIfUnavailable: true` hold firmly only in managed settings (README, File ownership). The `ask` rule makes the user confirm every learning the learner writes. Skip this step if the user declines or the block is already there.
+Say that the two escape-hatch flags hold firmly only in managed settings (README, File ownership), and that `failIfUnavailable` stops Claude Code from starting where the sandbox can't run. The `ask` rule makes the user confirm every learning the learner writes. Skip this step if the user declines or the block is already there.
 
 ## 4. Fill in only what you can detect
 - The language and the test, lint and type-check commands in `docs/quality-appendix.md`.
-- In adopt mode: existing specs, ADRs, design docs and READMEs, listed in `STATUS.md` under Open issues as input for the document survey; whether a dependency-graph tool is available for the language.
+- In adopt mode: existing specs, ADRs, design docs and READMEs, listed in `STATUS.md` under Open issues as input for the document survey; whether a dependency-graph tool is available for the language. Find these before step 2, so `STATUS.md` is written once with them; if it already existed, tell the user instead.
 
 Leave everything else as placeholders. Module cuts, contracts and the glossary come from the architect phase, and the baseline from a generator script run over the gates, never from guessing.
 
@@ -86,7 +88,7 @@ Never touched: code, tests, characterization tests, and files owned by an agent 
 2. **Collect changes.** From `${CLAUDE_PLUGIN_ROOT}/CHANGELOG.md` take every entry after the project version up to the plugin version, oldest first, with their `### Project changes` and `### Rule changes`. `${CLAUDE_PLUGIN_ROOT}/upgrade/manifest-<version>.json` holds the same in machine form, plus the expected files and sections.
 3. **Dry run (stop).** Show one line per change: file, kind (replace block, add file, add section, rename term, for the architect, for the human), what changes. If the project edited text inside the cQAS markers, show the diff between its block and the new snippet. Write nothing; wait for a yes.
 4. **Apply** after the yes:
-   - replace everything between the cQAS markers with `templates/CLAUDE.md.snippet` (a block without markers: replace from `## cQAS` to the next `## ` heading, and add the markers); keep everything outside the markers
+   - replace everything between the cQAS markers with `templates/CLAUDE.md.snippet` (a block without markers: replace from `## cQAS` to the next `## ` heading, and add the markers); keep everything outside the markers. Keep the **old** version in the begin marker (no stamp: the confirmed guess) until step 7, so an interrupted upgrade still shows as one
    - add missing files from the templates (creating a missing template file is allowed; the hook denies changing an existing owned file)
    - missing sections in `docs/architecture.md`, and lettered modes or stops in an open `## Architect pass` (`A`, `B`, `C` → `design`, `revise`, `adopt`; `A1` → `design-1`, `C2` → `adopt-2`): add them to the architect's brief in step 6
    - missing sections in `STATUS.md`: list them for the orchestrator, which adds them on its next run

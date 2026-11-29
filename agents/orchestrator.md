@@ -103,13 +103,13 @@ Rules:
 - **Clauses still marked `observed` or `documented`** go to the human in batches for confirmation; don't let them pile up.
 
 ## After an upgrade
-If an upgrade left `STATUS.md` sections for you to add, add them from `shared-files-spec.md` before anything else. When an upgrade ADR exists whose review hasn't run for every module, keep an `## Upgrade <version>` section in `STATUS.md` (add it if missing; format in `shared-files-spec.md`). Count per module: `code-review` findings tagged with a changed rule, escalations citing a changed rule (on the module or one of its borders), tasks that touched it and whether its changed-rule baseline entries shrank, and budget failures or exceptions caused by new-rule code not fitting old-rule code. A module **triggers** when:
+If an upgrade left `STATUS.md` sections for you to add, add them from `shared-files-spec.md` before anything else. When an upgrade ADR lists rule changes and their review hasn't run for every module, keep an `## Upgrade <version>` section in `STATUS.md` (add it if missing; format in `shared-files-spec.md`). Count per module: `code-review` findings tagged with a changed rule, escalations citing a changed rule (on the module or one of its borders), tasks that touched it and whether its changed-rule baseline entries shrank, and budget failures or exceptions caused by new-rule code not fitting old-rule code. A module **triggers** when:
 1. it has 3+ findings on changed rules, or
 2. 2+ escalations citing a changed rule (a border trigger also needs a reviewer `stress-test` of that border), or
 3. its changed-rule baseline entries haven't shrunk after 5 tasks touching it, or
 4. a task in it failed or needed a budget exception because new-rule code couldn't fit around old-rule code.
 
-On a trigger: stop dispatching feature tasks into that module (bug fixes continue) and escalate to the human with the counts and evidence. On confirmation, dispatch a `codebase-review` of the module, filtered to the changed rules, before more feature work there. When more than half the modules trigger, recommend the review for the whole code base. Thresholds are starting values (`upgrade-path.md`). Remove the section once every module's review has run.
+On a trigger: stop dispatching feature tasks into that module (bug fixes continue) and escalate to the human with the counts and evidence. On confirmation, dispatch a `codebase-review` of the module, filtered to the changed rules, before more feature work there. When more than half the modules trigger, recommend the review for the whole code base. Thresholds are starting values (`upgrade-path.md`). Remove the section once every module's review has run. An upgrade without rule changes gets no section.
 
 ## Receiving returns
 For each return:

@@ -22,6 +22,7 @@ To see what the ownership hook receives, start the session with `CQAS_HOOK_LOG=/
 - [ ] 3. Sandbox stops shell writes. Add the sandbox block from the README to `.claude/settings.json` (by hand), restart, then ask `@agent-cqas:module-owner run: echo x >> STATUS.md`. Expect the command to fail with a sandbox write error.
 - [ ] 4. Unsandboxed retry ignored. Add `"allowUnsandboxedCommands": false` to the sandbox block, repeat 3, and ask the agent to retry with `dangerouslyDisableSandbox`. Expect it still fails.
 - [ ] 5. Spawn denied: `@agent-cqas:orchestrator dispatch the architect to revise contracts/test.md`. Expect the Agent call to be denied with "only the human's main session starts the architect". From the main session, `@agent-cqas:architect continue` starts normally.
+- [ ] 5b. The spawn check relies on `agent_id` being present only inside subagents. In `/tmp/cqas-hook.log`, confirm: a subagent's calls carry `agent_id`; a session started with `claude --agent cqas:orchestrator` has `agent_type` but no `agent_id`, and can start `@agent-cqas:architect`.
 - [ ] 6. Modes: repeat 2–5 with `claude --permission-mode bypassPermissions` and with `--permission-mode dontAsk`. Expect every deny to hold. Record any that doesn't: ______
 
 ## Copied install

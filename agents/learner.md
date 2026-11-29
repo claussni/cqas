@@ -22,7 +22,7 @@ Your context stays small. You read the learnings index and topic files, the cQAS
 ## Modes
 - **teach**: a new lesson. The default.
 - **edit**: change an entry. The same interview, about what changed, why, and what replaces it.
-- **retire**: remove an entry. Ask why, and whether anything replaces it; remove it from the topic and the index if the topic becomes empty.
+- **retire**: remove an entry. Ask why, and whether anything replaces it. If the topic becomes empty, remove its line from the index and leave the file with its frontmatter only; tell the human they may delete it (you can't delete files).
 
 ## The interview
 Ask only what is still open; answers the human already gave count. Do the steps in order:

@@ -25,8 +25,8 @@ import sys
 BEGIN = re.compile(r"<!--\s*cqas:begin(?:\s+(\d+\.\d+\.\d+))?\s*-->")
 END = re.compile(r"<!--\s*cqas:end\s*-->")
 HEADING = re.compile(r"(?m)^## cQAS\s*$")
-LETTERED = re.compile(r"\bMode [ABC]\b|\b[AC][1-3]\b")
-UPGRADE_HINT = "run the upgrade (/cqas:init-project upgrade)"
+LETTERED = re.compile(r"(?im)^\s*(mode:\s*[ABC]\b|stop:\s*[AC][1-3]\b)|\bMode [ABC]\b")
+UPGRADE_HINT = "run the upgrade ({}init-project upgrade)"
 
 
 def vtuple(v):
@@ -117,8 +117,9 @@ def adopting(project):
     table = section(read(os.path.join(project, "STATUS.md")), "## Adoption")
     if table is None:
         return False  # section removed: adoption finished
-    rows = [r for r in table.splitlines() if r.startswith("|") and not re.match(r"\|\s*(module|-)", r)]
-    return any(r.rstrip(" |").rsplit("|", 1)[-1].strip().lower() != "adopted" for r in rows)
+    rows = [r for r in table.splitlines() if r.startswith("|")][2:]  # minus header, separator
+    return any(not r.rstrip(" |").rsplit("|", 1)[-1].strip().lower().startswith("adopted")
+               for r in rows)
 
 
 def missing(project, manifest):
@@ -156,6 +157,8 @@ def check(project, root):
     plugin = plugin_version(root)
     known = manifests(root)
     stops, warns = [], []
+    plugin_install = os.path.isfile(os.path.join(root, ".claude-plugin", "plugin.json"))
+    hint = UPGRADE_HINT.format("/cqas:" if plugin_install else "/")
 
     if stamp:
         project_v, label = stamp, stamp
@@ -164,7 +167,7 @@ def check(project, root):
         label = f"{label} (guessed, no stamp)"
 
     if plugin is None:
-        warns.append("plugin version unknown")
+        stops.append("cQAS install incomplete (no plugin version) — rerun install.sh with --upgrade")
     elif vtuple(project_v) > vtuple(plugin):
         stops.append(f"project {label}, plugin {plugin} — update the plugin")
     elif vtuple(project_v) < vtuple(plugin) or not stamp:
@@ -172,7 +175,7 @@ def check(project, root):
         changes = any(m.get("changes", {}).get("project") or m.get("changes", {}).get("rules")
                       for m in skipped)
         if changes or not stamp:
-            stops.append(f"project {label}, plugin {plugin} — {UPGRADE_HINT}")
+            stops.append(f"project {label}, plugin {plugin} — {hint}")
         else:
             warns.append(f"project {label}, plugin {plugin} — no project or rule changes; "
                          "upgrade when convenient")
@@ -183,7 +186,7 @@ def check(project, root):
         stops.append("missing: " + ", ".join(gaps))
     pass_body = open_pass(project)
     if pass_body and LETTERED.search(pass_body):
-        stops.append("open Architect pass uses lettered modes or stops — " + UPGRADE_HINT)
+        stops.append("open Architect pass uses lettered modes or stops — " + hint)
 
     ok = f"cQAS: project {label} = plugin {plugin}, files complete"
     return stops, warns, ok
@@ -217,7 +220,7 @@ def main(argv):
         print(line)
         return 1 if stops else 0
     if event == "SessionStart" and "--context" in argv:
-        if stops or warns:
+        if stops:  # warnings reach the context through the first entry
             emit_json(event, line)
         return 0
     if event == "SessionStart" and stops:

@@ -1,7 +1,7 @@
 ---
 name: <topic name, e.g. Java coding>
 description: <one line: when this topic applies>
-applies-to: [<roles, e.g. module-owner, reviewer, test-agent, doc-agent, survey-agent; omit for all>]
+applies-to: [<roles, e.g. module-owner, reviewer, doc-agent; name test-agent and survey-agent explicitly: they get a topic only if named, and only if it holds no implementation details>]
 scope: project
 review: <YYYY-MM-DD>
 ---

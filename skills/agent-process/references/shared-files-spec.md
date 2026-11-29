@@ -65,7 +65,7 @@ Baseline trend: <violations per rule, R16 ratio, core surface size; current vs. 
 ## Upgrade 1.0.6 (after an upgrade, until its review is done)
 | module | changed-rule findings | escalations citing changed rules | tasks since upgrade / baseline shrunk | budget exceptions | trigger |
 |--------|-----------------------|----------------------------------|---------------------------------------|-------------------|---------|
-| billing | 2 (R17) | 0 | 3 / yes | 0 | — |
+| billing | 2 (R11) | 0 | 3 / yes | 0 | — |
 
 ## Open issues
 - <one line each; things that are neither tasks nor escalations yet>
@@ -280,7 +280,7 @@ review: 2027-05-01
 Rules:
 - Every entry has its origin, boundaries and a counter-example; what the human didn't answer is left out.
 - Layer 2 adds to or tightens the cQAS rules, never weakens them; a conflict with a rule, a contract, an ADR or another learning needs the human, and against a rule an ADR.
-- The orchestrator names topics in briefs; agents load only those. Test and survey agents get only topics whose `applies-to` names them, and such topics hold no implementation details of the project.
+- `applies-to` omitted means every role except the test and survey agents. The orchestrator names topics in briefs; agents load only those. Test and survey agents get only topics whose `applies-to` names them explicitly, and such topics hold no implementation details of the project.
 - The reviewer flags entries past their review date, and entries that contradict each other or a contract.
 - Agents may suggest a learning session in their returns; only the learner writes.
 
