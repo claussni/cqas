@@ -171,6 +171,32 @@ class OwnershipTest(unittest.TestCase):
         os.remove(os.path.join(self.project, "CLAUDE.md"))
         self.assertIsNone(self.hook("Edit", "module-owner", file_path="contracts/x.md"))
 
+    def test_moved_folders_are_owned(self):
+        self.write(".cqas/config.json", json.dumps({"folders": {"adr": "docs/adr", "docs": "doc"}}))
+        self.assertDenied(self.hook("Edit", "module-owner", file_path="docs/adr/0003-x.md"), "architect")
+        self.assertIsNone(self.hook("Edit", "cqas:architect", file_path="docs/adr/0003-x.md"))
+        self.assertDenied(self.hook("Edit", "reviewer", file_path="doc/architecture.md"), "architect")
+        self.assertDenied(self.hook("Write", "architect", file_path="doc/learnings/x.md"), "learner")
+        # the default paths stay protected
+        self.assertDenied(self.hook("Edit", "module-owner", file_path="adr/0003-x.md"))
+        self.assertDenied(self.hook("Edit", "module-owner", file_path="docs/architecture.md"))
+
+    def test_templates_created_in_moved_folders(self):
+        self.write(".cqas/config.json", json.dumps({"folders": {"adr": "docs/adr"}}))
+        self.assertIsNone(self.hook("Write", None, file_path="docs/adr/0000-template.md"))
+        self.assertDenied(self.hook("Write", None, file_path="adr/0000-template.md"))
+
+    def test_layout_config_written_by_nobody_once_it_exists(self):
+        self.assertIsNone(self.hook("Write", None, file_path=".cqas/config.json"))
+        self.assertDenied(self.hook("Write", "architect", file_path=".cqas/config.json"))
+        self.write(".cqas/config.json", "{}")
+        self.assertDenied(self.hook("Edit", None, file_path=".cqas/config.json"), "no agent")
+
+    def test_invalid_layout_config_keeps_defaults(self):
+        self.write(".cqas/config.json", '{"folders": {"adr": "../x"}}')
+        self.assertDenied(self.hook("Edit", "module-owner", file_path="adr/0001.md"))
+        self.assertIsNone(self.hook("Edit", "module-owner", file_path="src/a.py"))
+
     def test_other_tools_pass(self):
         self.assertIsNone(self.hook("Bash", "module-owner", command="echo x > STATUS.md"))
 

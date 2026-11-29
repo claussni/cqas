@@ -19,15 +19,19 @@ cqas/
 │   ├── doc-agent.md           # docs from the public surface only
 │   └── learner.md             # turns what you teach into topic learnings, after an interview
 ├── skills/
-│   ├── quality-criteria/      # R1–R16 quick reference + full rules, size levers
-│   ├── agent-process/         # loops, escalation, boundaries, file formats, adoption
-│   └── init-project/          # /cqas:init-project — new, adopt or upgrade mode; creates the shared files
+│   ├── architect/             # /cqas:architect — dispatches the architect, relays its questions
+│   ├── orchestrator/          # /cqas:orchestrator — dispatches the orchestrator
+│   ├── review/                # /cqas:review — dispatches the reviewer
+│   ├── learn/                 # /cqas:learn — dispatches the learner, relays its interview
+│   ├── init-project/          # /cqas:init-project — new, adopt or upgrade mode; creates the shared files
+│   ├── quality-criteria/      # R1–R16 quick reference + full rules, size levers (loaded by agents)
+│   └── agent-process/         # loops, escalation, boundaries, file formats, adoption (loaded by agents)
 ├── hooks/
 │   ├── hooks.json             # startup check; file-ownership hook
 │   └── ownership.json         # which agent owns which project file
 ├── upgrade/                   # per-release manifests: expected files, changes, file hashes
-├── settings.json              # agent-panel rows; hooks for copied installs
-├── scripts/                   # cqas-check.py, cqas-ownership.py, subagent-statusline.py
+├── settings.json              # hooks for copied installs
+├── scripts/                   # cqas-check.py, cqas-ownership.py, cqas_layout.py
 ├── tests/                     # python3 -m unittest discover -s tests
 ├── TESTING.md                 # manual checks that need a live Claude Code session
 ├── dev/manifest-hashes.py     # release helper: file hashes for the manifest
@@ -54,32 +58,32 @@ Components are namespaced: `cqas:orchestrator`, `cqas:reviewer`, `/cqas:init-pro
 ./install.sh --global            # copies into ~/.claude
 ./install.sh --project [DIR]     # copies into DIR/.claude
 ```
-Existing files are skipped unless you pass `--force`. `--upgrade` replaces cQAS files you haven't edited since an earlier release and lists the ones you have. The hooks are merged into the target `settings.json`. Agents are then named without the `cqas:` prefix.
+Existing files are skipped unless you pass `--force`. `--upgrade` replaces cQAS files you haven't edited since an earlier release and lists the ones you have. The hooks are merged into the target `settings.json`. Commands and agents are then named without the `cqas:` prefix (`/architect`, agent `architect`).
 
 ## Use
 
-Everything runs from a normal `claude` session. Two agents lead and dispatch the others, the **architect** and the **orchestrator**; you call them like any other agent:
-```
-@agent-cqas:architect adopt this project
-@agent-cqas:orchestrator implement requirement 12 against the frozen contracts
-@agent-cqas:reviewer review my last commit
-```
+Everything runs from a normal `claude` session, through five commands:
 
-**Modes have plain names.** Name one in the request, or leave it out:
+| Command | Runs | Modes |
+|---|---|---|
+| `/cqas:init-project` | the setup itself | `new` · `adopt` · `upgrade` |
+| `/cqas:architect` | the architect | `design` a new project · `revise` a border after an escalation · `adopt` an existing codebase |
+| `/cqas:orchestrator` | the orchestrator | implementation runs, adoption phases |
+| `/cqas:review` | the reviewer | `code-review` a diff (default) · `stress-test` a module map · `codebase-review` one module as it stands |
+| `/cqas:learn` | the learner | `teach` a lesson (default) · `edit` an entry · `retire` an entry |
 
-| Agent | Modes |
-|---|---|
-| architect | `design` a new project · `revise` a border after an escalation · `adopt` an existing codebase |
-| reviewer | `code-review` a diff · `stress-test` a module map · `codebase-review` one module as it stands |
-| test-agent | `spec` (default) · `characterization` of existing behaviour |
-| survey-agent | `docs` · `code` (dispatched by the architect, not by you) |
-| learner | `teach` a lesson (default) · `edit` an entry · `retire` an entry |
+```
+/cqas:architect adopt this project
+/cqas:orchestrator implement requirement 12 against the frozen contracts
+/cqas:review my last commit
+```
+Each command dispatches the agent of the same name from your session and relays what it returns. The other agents (module owner, test agent, survey agent, doc agent) are dispatched by the architect and the orchestrator, not by you. Name a mode in the request, or leave it out.
 
 Without a mode, the architect works it out from the repo (an open pass continues; no map yet means `design` or `adopt`) and tells you which it picked.
 
-**The architect works in stops.** Design and recovery need your decisions, so the architect runs to the next decision point and returns a numbered list of questions. Answer them in your next message; the session resumes the architect with your answers. The open pass is recorded in `docs/architecture.md`, so you can also continue later, in a new session, with `@agent-cqas:architect continue`.
+**The architect works in stops.** Design and recovery need your decisions, so the architect runs to the next decision point and returns a numbered list of questions. Answer them with `/cqas:architect <your answers>` (or just in your next message); the session resumes the architect with them. The open pass is recorded in `docs/architecture.md`, so you can also continue later, in a new session, with `/cqas:architect continue`. The learner interviews you the same way, through `/cqas:learn`.
 
-If you'd rather talk to an agent directly, start it as the main agent instead, e.g. `claude --agent cqas:architect`. It works the same way. For long implementation runs, `claude --agent cqas:orchestrator` keeps your main session's context small.
+The agents themselves are still there (`@agent-cqas:architect` works), but the commands are the supported interface. For long implementation runs, start the orchestrator as the main agent, `claude --agent cqas:orchestrator`, to keep your main session's context small.
 
 Leads dispatch their own subagents, two levels below your session. That is the Claude Code default; if you lower `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH`, keep it at 2 or higher.
 
@@ -87,32 +91,39 @@ Leads dispatch their own subagents, two levels below your session. That is the C
 ```bash
 claude                                    # in the new repo
 > /cqas:init-project new                  # shared files + CLAUDE.md section
-> @agent-cqas:architect design this project. Requirements are in docs/requirements.md
+> /cqas:architect design this project. Requirements are in docs/requirements.md
 ```
 The architect proposes module cuts, contracts, glossary and layer map, in two stops. You decide. It asks the reviewer for a stress test and records ADRs. Confirm the hand-off, and the documents are frozen.
 
 Then build:
 ```
-> @agent-cqas:orchestrator implement the acceptance criteria in docs/requirements.md
+> /cqas:orchestrator implement the acceptance criteria in docs/requirements.md
 ```
 
 ### Brown field: adopting an existing codebase
 ```bash
 claude                                    # in the existing repo
 > /cqas:init-project adopt                # also adds the quality baseline and backlog
-> @agent-cqas:architect adopt this project
+> /cqas:architect adopt this project
 ```
 Read-only survey agents read your docs and code, one directory each. The architect then drafts the map, contracts and glossary, marking every clause by source (`documented`, `observed`, `conflict`, `suspect`). Over three stops it asks you about the conflicts first, then the cut, and ends with an adoption ADR.
 
 Then continue:
 ```
-> @agent-cqas:orchestrator Phase 1: characterization tests for <module>
-> @agent-cqas:orchestrator Phase 3: next ratchet target
+> /cqas:orchestrator Phase 1: characterization tests for <module>
+> /cqas:orchestrator Phase 3: next ratchet target
 ```
 Before Phase 2, add a script that runs the gates and writes `docs/quality-baseline.md`. From then on, changes may not add violations, and the baseline shrinks with every fix. Modules are adopted one by one; details in the `agent-process` skill.
 
 ### Seeing the mode
-While cQAS agents run, the agent panel below the prompt shows each one with its mode, for example `cQAS reviewer · stress-test · orders↔billing · 12k tok`. Other agents keep the default row. The plugin ships this as a `subagentStatusLine` default (needs `python3`, plugin install only); your own `subagentStatusLine` setting overrides it.
+Every dispatch's short description starts with the agent's mode (`stress-test: orders↔billing`, `characterization: transport`), so the agent panel below the prompt shows it in Claude Code's default row. (Until 1.0.8 the plugin shipped a custom `subagentStatusLine`; Claude Code removed that setting in 2.1.323.)
+
+### Project layout
+cQAS keeps its shared files in `adr/`, `contracts/` and `docs/` by default. A project that already keeps them elsewhere maps the folders in `.cqas/config.json`:
+```json
+{"folders": {"adr": "docs/adr"}}
+```
+Keys are `adr`, `contracts` and `docs`; values are folders inside the project. The startup check, the ownership hook and the agents then use the mapped folders (the check's context line names them, e.g. `folders: adr/ → docs/adr/`). `/cqas:init-project` offers the file when it finds an existing ADR folder. Like `.claude/`, no agent may change it once it exists; edit it by hand, and move the files in the same commit.
 
 ### Upgrading a project
 Each project records the cQAS version it was set up with, as a stamp in its `CLAUDE.md` block (`<!-- cqas:begin 1.0.6 -->`). After you update the plugin:
@@ -126,12 +137,12 @@ It shows a dry run first, and writes nothing until you say yes. It then replaces
 ### Teaching cQAS
 The cQAS rules change only with releases. What you want this project to do differently goes into **topic learnings** in `docs/learnings/`, for example *Java coding* or *Review severity*. Only the learner writes them, and only from what you tell it:
 ```
-> @agent-cqas:learner teach: public methods return Optional, never null
+> /cqas:learn teach: public methods return Optional, never null
 ```
 It interviews you in stops: it restates the lesson, asks for the case behind it, when it applies and when it doesn't, which topic and roles it belongs to, and a review date, and it checks for conflicts with the rules, contracts and other learnings. It writes the entry only after you confirm the read-back. `edit` and `retire` work the same way. The orchestrator names the relevant topics in each task brief, and agents load only those. Other agents may suggest a lesson ("this keeps recurring — teach it?"); they never write one. Learnings may tighten the rules, never weaken them. Design: `skills/agent-process/references/skill-layering-and-feedback.md`.
 
 ### File ownership
-Every shared file has one writer: the architect owns `docs/architecture.md`, `docs/glossary.md`, `contracts/` and `adr/`; the orchestrator owns `STATUS.md`; the learner owns `docs/learnings/`. A plugin hook enforces this. It denies `Edit`/`Write` on an owned file to every other agent and to the main session, and it denies starting the architect or the learner from inside another agent. Nobody but you writes `.claude/` in a cQAS project. When Claude is denied, it asks the owner agent or asks you to make the edit. A project can add entries in `.cqas/ownership.json`, but can't remove any.
+Every shared file has one writer: the architect owns `docs/architecture.md`, `docs/glossary.md`, `contracts/` and `adr/`; the orchestrator owns `STATUS.md`; the learner owns `docs/learnings/`. A plugin hook enforces this. It denies `Edit`/`Write` on an owned file to every other agent and to the main session, and it denies starting the architect or the learner from inside another agent. Nobody but you writes `.claude/` in a cQAS project. When Claude is denied, it asks the owner agent or asks you to make the edit. A project can add entries in `.cqas/ownership.json`, but can't remove any. Folders moved in `.cqas/config.json` are protected at both places, the default and the mapped one.
 
 The hook doesn't see shell commands. To close that gap, turn on the sandbox with the owned paths in `denyWrite`; `/cqas:init-project` offers the block for `.claude/settings.json`. The escape hatches hold firmly only in **managed settings**, because an agent could in principle edit project settings:
 ```json
@@ -146,12 +157,12 @@ The hook doesn't see shell commands. To close that gap, turn on the sandbox with
   }
 }
 ```
-The hook is built from the Claude Code docs and is not yet tested in a live session; see `TESTING.md`.
+With folders moved in `.cqas/config.json`, list the mapped paths here (e.g. `./docs/adr/**`). The hook is built from the Claude Code docs and is not yet tested in a live session; see `TESTING.md`.
 
 ### Gates
 Put the mechanical checks from `docs/quality-appendix.md` into CI: tests, types, lint with the R11 limits, duplication, dependency/layer check with the R16 budget, and a security scan. In adopted projects, compare them against the baseline. The rules work best as failing checks, not prose.
 
-You can also use the pieces on their own. For example, ask for a `cqas:reviewer` review on any diff, or let the `quality-criteria` skill guide normal coding.
+You can also use the pieces on their own. For example, run `/cqas:review` on any diff, or let the `quality-criteria` skill guide normal coding.
 
 ## Develop
 

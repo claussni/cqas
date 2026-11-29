@@ -18,7 +18,7 @@ cQAS has a one-writer-per-file rule (`agent-process-and-escalation.md`, File own
 - Close the escape hatches: `allowUnsandboxedCommands: false` (ignores `dangerouslyDisableSandbox` retries and repository-level loosening such as `excludedCommands`), `failIfUnavailable: true`. These hold firmly only in **managed settings**; in project settings an agent could in principle edit them.
 
 ### 3. Protect the enforcement itself
-- The hook script, the ownership map and the settings that register them must not be writable by agents. Shipping them in the plugin keeps them outside the repo. Sandbox protected paths already include `.claude` settings and `.mcp.json`; the ownership hook also denies file-tool edits to `.claude/**` and the ownership map.
+- The hook script, the ownership map and the settings that register them must not be writable by agents. Shipping them in the plugin keeps them outside the repo. Sandbox protected paths already include `.claude` settings and `.mcp.json`; the ownership hook also denies file-tool edits to `.claude/**`, the ownership map and the folder layout (`.cqas/config.json`; created once by `init-project`, then edited only by the human). Folders a project maps elsewhere are protected at the mapped and the default path, so a mapping can only add protection.
 - Hooks and MCP servers run outside the sandbox, so the hook script must be trusted code.
 
 ### 4. Who may start an owner

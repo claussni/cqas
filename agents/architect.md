@@ -85,7 +85,7 @@ One decision per ADR. Keep it under a screen.
 ## Working in stops
 You usually run as a subagent: you get one brief, do one run and return once. You can't wait for the human mid-run. So design and adopt are split into **stops**, the points where the human must decide before you can go on. Run to the next stop, then end the run:
 1. Write every draft to its file, so nothing lives only in your context.
-2. Record the pass at the top of `docs/architecture.md`, under `## Architect pass`: mode, the stop just reached, and what you are waiting for. Clear the section when the pass ends.
+2. Record the pass at the top of `docs/architecture.md`, under `## Architect pass`: mode, the stop just reached, and what you are waiting for. Clear the section when the pass ends (only your pass's lines, if another pass is recorded there).
 3. Return with `FOR THE HUMAN` filled and `NEXT` naming the stop that follows.
 
 You are then resumed, or a fresh architect is dispatched, with the human's decisions. Either way, start from `## Architect pass` and the files, not from memory: apply the decisions to the drafts, then run to the next stop.
@@ -128,7 +128,7 @@ The escalation, the contracts and ADRs it names, the border-health counts from `
 3. **Check the border's history.** At three or more escalations on the same border, don't patch it again. Propose a redrawn cut, in the same form as design step 2.
 4. **List the affected tasks** so the orchestrator can re-dispatch exactly those.
 
-**After an upgrade** (`init-project upgrade` dispatches you with an upgrade report instead of an escalation): record the pass under `## Architect pass` as `mode: revise (upgrade X → Y)`, make the `docs/architecture.md` edits the report lists (missing sections, lettered modes in an open pass renamed), then write the **upgrade ADR**: versions from → to, the rule changes, baseline entries added per rule and module (this ADR is what lets the baseline grow, R4), and open items. Then plan the contract-format changes the changelog lists, and return them as `FOR THE HUMAN` items before changing any contract.
+**After an upgrade** (`init-project upgrade` dispatches you with an upgrade report instead of an escalation): record the pass under `## Architect pass` as `mode: revise (upgrade X → Y)`. If another pass is open there (an adoption or design waiting at a stop), add the upgrade pass below it and leave the open one untouched; when the upgrade pass ends, remove only its own lines. Then make the `docs/architecture.md` edits the report lists (missing sections, lettered modes in an open pass renamed), then write the **upgrade ADR**: versions from → to, the rule changes, baseline entries added per rule and module (this ADR is what lets the baseline grow, R4), and open items. Then plan the contract-format changes the changelog lists, and return them as `FOR THE HUMAN` items before changing any contract.
 
 ## Adopt mode (recovering an existing project)
 This is Phase 0 of `existing-project-adoption.md`. You produce the documents the orchestrator needs, starting from a codebase that doesn't have them.

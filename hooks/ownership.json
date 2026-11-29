@@ -8,7 +8,8 @@
     "STATUS.md": "orchestrator",
     "docs/learnings/**": "learner",
     ".claude/**": null,
-    ".cqas/ownership.json": null
+    ".cqas/ownership.json": null,
+    ".cqas/config.json": null
   },
   "create": [
     "STATUS.md",
@@ -18,7 +19,8 @@
     "contracts/core/.gitkeep",
     "adr/0000-template.md",
     "docs/learnings/_index.md",
-    "docs/learnings/_template.md"
+    "docs/learnings/_template.md",
+    ".cqas/config.json"
   ],
   "spawn": [
     "architect",

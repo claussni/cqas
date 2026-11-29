@@ -1,0 +1,81 @@
+{
+  "version": "1.0.9",
+  "files": [
+    "STATUS.md",
+    "docs/architecture.md",
+    "docs/glossary.md",
+    "docs/helpers.md",
+    "docs/quality-appendix.md",
+    "docs/learnings/_index.md"
+  ],
+  "sections": {
+    "docs/architecture.md": [
+      "## Architect pass"
+    ]
+  },
+  "dirs": [
+    "contracts",
+    "adr",
+    "docs/learnings"
+  ],
+  "adoption": {
+    "files": [
+      "docs/quality-baseline.md"
+    ],
+    "sections": {
+      "STATUS.md": [
+        "## Adoption",
+        "## Backlog"
+      ]
+    }
+  },
+  "changes": {
+    "project": true,
+    "rules": []
+  },
+  "hashes": {
+    "CHANGELOG.md": "8ed0996c86dcbf2abb616f194e67be7413d802451d425a7a031cde3e43729b76",
+    "agents/architect.md": "eef44cec538c5a3d0bbb74323d296cd50691ec92794e3cca671527eb88e5c339",
+    "agents/doc-agent.md": "b6eddc775749117baf44ee892b8aa7a2d561c4f3ea5cddad27d7e310134652eb",
+    "agents/learner.md": "75cfa03cb4427ee1eb2f5c5eccef85853bc38cf2076e3602586bb5ad64d2a67c",
+    "agents/module-owner.md": "24f89074a8461f1cf452561edfffc4c8530ab7b9e4d0ddc7cf29d77582e43948",
+    "agents/orchestrator.md": "d3ef0a5b547761dfa945a338a4f1729c632b0d2626ecdbaf4c8837c6a0b05619",
+    "agents/reviewer.md": "1cba586e2d59ab0c141fe23472c0c043b9780ccff3ac1234d9d64886cca2308a",
+    "agents/survey-agent.md": "546e9f0471f3caeb99703cc44563315efea6c3fed80835c7d8e19c1039684abc",
+    "agents/test-agent.md": "8f5da4c39242f90ace6f0066dd67c3b08431a2d740db5bd77cca74efd077f6c2",
+    "hooks/hooks.json": "a46be851ffa0aa1097fec312beb4fb919d34e416be96a1dc0ef675b1c9ff2ffd",
+    "hooks/ownership.json": "a62173bee7a793f6ba3e872a7aaac9ed8df4a7582452a0e4c0f412f478828b6f",
+    "scripts/cqas-check.py": "03458cbd495fbe2fb9b191f1dd13983963c15f8f9f719bb0dc4fc50542442382",
+    "scripts/cqas-ownership.py": "2dc10ac9f6b1065484e5eeb81b2bed9fbb31ba2fcb59af8a953c2e6af9c4efa2",
+    "scripts/cqas_layout.py": "74a93fabfe6a644a0a779d0206f84628aaf31c4d62b120ca1467300aed412cda",
+    "skills/agent-process/SKILL.md": "f5f21141b9495dadef3146aa24685e846abdeec5016a0057c25bb0be0729278d",
+    "skills/agent-process/references/agent-context-boundaries.md": "5d8e93441d70237032b05d6cd997cedc042148aaa04a7fb198b75b84f340c2f6",
+    "skills/agent-process/references/agent-process-and-escalation.md": "dcfb42f56ab31edf87a12038786ad28bea2d39139848df2fdeb9fa260733894c",
+    "skills/agent-process/references/escalation-template.md": "03a43e9393c597c0607b143acda0b4d8892a2ff893a8cf93d959e8034c6d5eb4",
+    "skills/agent-process/references/existing-project-adoption.md": "ef2e7ef4a2ce3455b1e2180f39e8b3822c9ad948ebc8fbab94f05cf3eae8bd6f",
+    "skills/agent-process/references/file-ownership-enforcement.md": "3e0bb4f974f5e3ded66de57512cc776eea28c37e774b374d3f91406f7df019ea",
+    "skills/agent-process/references/shared-files-spec.md": "8b657df23b9a426b9c01345f7ce65d387b92c38a3dedb1226d5aafabbec8dc20",
+    "skills/agent-process/references/skill-layering-and-feedback.md": "8643b8b8de195a6f2e5afee6bba634fa953436c43ec71bd508051def9b74622c",
+    "skills/agent-process/references/upgrade-path.md": "42bfa095dd9fb9445daa3ae0f11b9ad05697ff8341a551398bf6cb1e218ed354",
+    "skills/architect/SKILL.md": "a699bcb233ad8d7a8e04ade10bcc8462f6736a057ccf53e856b657405bf4be91",
+    "skills/init-project/SKILL.md": "74df15ee3d85d9c316993e9c72355d23b8113345d28511ab2eb6bd5f5be0ab34",
+    "skills/init-project/templates/CLAUDE.md.snippet": "73f2bfe3f70a62b23f2d1bf949363c9b334a39d0924e3e6d0637d8560e0c31e8",
+    "skills/init-project/templates/STATUS.adoption.md": "d21673ae173aaf6617a00f8b7fa852a0e3f34295049be873e6984a648e1cd62e",
+    "skills/init-project/templates/STATUS.md": "d63db3875f01f0f448aeead18c24caca1151a0855c755f44df00b8c3f10a3eba",
+    "skills/init-project/templates/adr/0000-template.md": "67aa4910f9a82963e809fa5c93c8bda51efa4a87896ed9525233ec55efe39bf3",
+    "skills/init-project/templates/contracts/_template.md": "42003cea6ae4b7770c269e3e4c0dba59d838844f230aff60f0bed458c15f2c02",
+    "skills/init-project/templates/docs/architecture.md": "597c0029770d50730408b12932106aa677e4a3b9a4d58286c0a5c579d08db540",
+    "skills/init-project/templates/docs/glossary.md": "da4374349f657b91683b77c7c70416373701241003846573d6fc69e19d750e4d",
+    "skills/init-project/templates/docs/helpers.md": "4eebbab84fbe0019fc7f78b626c6cf4d1263d53579dca8a2b13f1f959677432a",
+    "skills/init-project/templates/docs/learnings/_index.md": "4230abd0c640fa184d0225b3935d3a72ec8e65baba01d15a90773d82a87afab2",
+    "skills/init-project/templates/docs/learnings/_template.md": "8d3e77d66074730944762649e6e39b9df264bf16d32e56333f57506a14522aa3",
+    "skills/init-project/templates/docs/quality-appendix.md": "e5bc21706ca1afa330c318e97429f16ec4b053c005802b3346dc587f5aa1232e",
+    "skills/init-project/templates/docs/quality-baseline.md": "9c736ba36b2dc5753d53973966304bc38e1c5fb55e4b66ba3c0c3b23c82621df",
+    "skills/learn/SKILL.md": "22a3e77a2b4fb07bccc722c637b944261517c2ed22447ffce4abe55d22822353",
+    "skills/orchestrator/SKILL.md": "f27c4f83bf6b304a5aa5001a6ddad6cc8eeb6dfb0594b403d571cec69d7103d7",
+    "skills/quality-criteria/SKILL.md": "ab95c49b2a8ba12b2a34a6164f56858aee92afb55a86030bdff9404c612dfecf",
+    "skills/quality-criteria/references/agent-code-size-levers.md": "e7bb11a6ab0493b48aeda1d79d2519756ddfe79f81267cc4b898feb0aa2ad3e3",
+    "skills/quality-criteria/references/code-quality-criteria.md": "005c4407c9144f144a390ca218d508de39d35e799febc40c22353a309131b98b",
+    "skills/review/SKILL.md": "ac8cc53b7bf7cdab88367bc88be37ee9f45f3195aa471cdc17382dbe48d1b169"
+  }
+}

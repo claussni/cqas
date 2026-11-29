@@ -8,7 +8,9 @@ Agent: starting an agent listed under "spawn" (the architect, the learner) from
 inside a subagent is denied; only the main session starts them.
 
 Map: <plugin root>/hooks/ownership.json, plus optional entries from the project's
-.cqas/ownership.json, which may only ADD restrictions. Design:
+.cqas/ownership.json, which may only ADD restrictions. The plugin map is written in the
+default layout; when .cqas/config.json moves a folder (cqas_layout), the moved path is
+protected as well as the default one. Design:
 skills/agent-process/references/file-ownership-enforcement.md.
 
 No decision -> exit 0 with no output, and the normal permission flow applies.
@@ -18,6 +20,9 @@ import json
 import os
 import re
 import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import cqas_layout  # noqa: E402
 
 CQAS_BLOCK = re.compile(r"<!--\s*cqas:begin|^## cQAS\s*$", re.M)
 FILE_TOOLS = {"Edit", "Write", "NotebookEdit", "MultiEdit"}
@@ -58,11 +63,15 @@ def glob_regex(pattern):
 
 def ownership(root, project):
     plugin = load(os.path.join(root, "hooks", "ownership.json")) or {}
+    layout, _ = cqas_layout.load(project)  # problems are reported by the startup check
     entries = list(plugin.get("paths", {}).items())
+    entries += [(cqas_layout.to_project(g, layout), o) for g, o in entries
+                if cqas_layout.to_project(g, layout) != g]
     extra = load(os.path.join(project, ".cqas", "ownership.json")) or {}
     plugin_globs = {g for g, _ in entries}
     entries += [(g, o) for g, o in extra.get("paths", {}).items() if g not in plugin_globs]
-    return entries, set(plugin.get("create", [])), {bare(a) for a in plugin.get("spawn", [])}
+    create = {cqas_layout.to_project(c, layout) for c in plugin.get("create", [])}
+    return entries, create, {bare(a) for a in plugin.get("spawn", [])}
 
 
 def inside(path, base):

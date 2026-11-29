@@ -1,6 +1,7 @@
 ---
 name: quality-criteria
 description: cQAS ranked code quality rules R1–R16 (contracts, boundary correctness, hidden errors, gate gaming, layer map, security, simplicity, duplication, cohesion, dependency budget, complexity limits) and levers for keeping agent-written code small. Use when writing, reviewing or planning code under the cQAS setup, or when a finding needs a rule ID.
+user-invocable: false
 ---
 
 # cQAS quality criteria

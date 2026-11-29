@@ -19,6 +19,23 @@ Rules:
 - The version in the begin marker is the project's **stamp**. `init-project` writes it, and only an upgrade changes it.
 - The markers delimit what an upgrade may replace. Everything outside them belongs to the project and is never touched.
 - A block without markers (a `## cQAS` heading only) is from before 1.0.6; its version is inferred (`upgrade-path.md`, Projects without a stamp).
+- Project text inside the markers is lost on the next upgrade; the upgrade moves it to a `## Project notes` section after the end marker.
+
+---
+
+## Folder layout (`.cqas/config.json`, optional)
+**Writer**: the human (the `init-project` skill may create it once, after the human agrees). **Readers**: the startup check, the ownership hook, every agent.
+**Purpose**: let a project keep the cQAS folders where it already keeps such files.
+
+```json
+{"folders": {"adr": "docs/adr"}}
+```
+
+Rules:
+- Keys: `adr`, `contracts`, `docs`. Values: a folder inside the project (relative, no `..`, not under `.claude/`, `.cqas/` or `.git/`). Two keys may not map to the same folder.
+- Every path in this spec, in the templates and in the agents' prompts is written in the default layout. With a mapping, a path that starts with a key means the mapped folder: `adr/0007-x.md` → `docs/adr/0007-x.md`; `docs/learnings/` → `<docs folder>/learnings/`. `STATUS.md` and `CLAUDE.md` stay at the project root.
+- The startup check names a non-default layout in its context line (`folders: adr/ → docs/adr/`) and stops on an invalid file. The ownership hook protects the mapped and the default paths.
+- No agent writes the file once it exists. Moving a folder means: move the files, update the mapping and the sandbox `denyWrite` paths, in one commit by the human.
 
 ---
 

@@ -87,6 +87,15 @@ for rel in sources():
     with open(dest, "w", encoding="utf-8") as f:
         f.write(new)
 
+# Files earlier releases installed and this one no longer ships: removed if unedited.
+for rel in ("scripts/subagent-statusline.py",):
+    dest = os.path.join(target, rel)
+    if upgrade and os.path.exists(dest):
+        if sha(as_source(open(dest, encoding="utf-8").read())) in released.get(rel, ()):
+            os.remove(dest); print("removed: " + dest)
+        else:
+            edited.append(dest + " (no longer part of cQAS)")
+
 if skipped:
     print(f"\n{skipped} existing files differ from this release and were skipped. To update an earlier"
           "\ncQAS install, rerun with --upgrade; a partial update leaves old agents with new hooks.")
@@ -95,8 +104,9 @@ if edited:
     for d in edited:
         print("  " + d)
 
-# Hooks and the agent-panel row: merged into TARGET/settings.json. Only missing entries
-# are added; nothing already there is changed or removed.
+# Hooks: merged into TARGET/settings.json. Only missing entries are added; earlier cQAS
+# entries are replaced, and the subagentStatusLine of releases before 1.0.9 (a setting
+# Claude Code removed) is taken out. Nothing else already there is changed or removed.
 def rewrite(x):
     if isinstance(x, dict): return {k: rewrite(v) for k, v in x.items()}
     if isinstance(x, list): return [rewrite(v) for v in x]
@@ -106,6 +116,9 @@ dest = os.path.join(target, "settings.json")
 new = rewrite(json.load(open(os.path.join(src, "settings.json"))))
 cur = json.load(open(dest)) if os.path.exists(dest) else {}
 added = []
+old_row = cur.get("subagentStatusLine")
+if isinstance(old_row, dict) and "subagent-statusline.py" in old_row.get("command", ""):
+    del cur["subagentStatusLine"]; added.append("subagentStatusLine (removed)")
 for key, val in new.items():
     if key == "hooks":
         hooks = cur.setdefault("hooks", {})
@@ -125,10 +138,10 @@ if added:
     os.makedirs(target, exist_ok=True)
     with open(dest, "w") as f:
         json.dump(cur, f, indent=2); f.write("\n")
-    print("settings: added " + ", ".join(sorted(set(added))) + " to " + dest)
+    print("settings: updated " + ", ".join(sorted(set(added))) + " in " + dest)
 PY
 
 echo
 echo "cQAS installed to $TARGET (agents are named without the cqas: prefix)."
-echo "Start from any session, e.g.:  @agent-architect adopt this project"
+echo "Start from any session, e.g.:  /architect adopt this project"
 echo "Upgrading a project that already uses cQAS:  /init-project upgrade"

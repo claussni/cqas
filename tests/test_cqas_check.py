@@ -199,6 +199,55 @@ class CheckTest(unittest.TestCase):
         self.assertIn("docs/quality-baseline.md", r.stderr)
         self.assertIn("STATUS.md ## Backlog", r.stderr)
 
+    def test_moved_adr_folder(self):
+        self.project_files()
+        os.rename(os.path.join(self.project, "adr"), os.path.join(self.project, "docs/adr"))
+        r = self.run_check()
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("missing: adr/", r.stderr)
+        write(self.project, ".cqas/config.json", json.dumps({"folders": {"adr": "./docs/adr/"}}))
+        r = self.run_check()
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(self.context(r), "cQAS: project 1.0.6 = plugin 1.0.6, files complete; "
+                                          "folders: adr/ → docs/adr/")
+
+    def test_moved_folders_are_named_in_findings(self):
+        self.project_files()
+        write(self.project, ".cqas/config.json",
+              json.dumps({"folders": {"adr": "docs/adr", "docs": "documentation"}}))
+        r = self.run_check()
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("missing: documentation/architecture.md", r.stderr)
+        self.assertIn("docs/adr/", r.stderr)
+        self.assertNotIn(" adr/,", r.stderr)
+
+    def test_adoption_detected_in_moved_adr_folder(self):
+        self.project_files()
+        write(self.project, ".cqas/config.json", json.dumps({"folders": {"adr": "docs/adr"}}))
+        write(self.project, "docs/adr/0003-adopt-the-codebase.md", "# ADR 0003\n")
+        write(self.project, "STATUS.md", "# Status\n\n## Adoption\n"
+              "| module | char. tests | clauses | baseline | state |\n|---|---|---|---|---|\n"
+              "| sequencer | yes | 0 / 0 | 3 | adopted |\n| map | no | 0 / 0 | 9 | adopting |\n")
+        r = self.run_check()
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("docs/quality-baseline.md", r.stderr)
+
+    def test_invalid_layout_config_stops(self):
+        self.project_files()
+        for bad in ('{"folders": {"adr": "../elsewhere"}}', '{"folders": {"adrs": "x"}}',
+                    '{"folders": {"adr": "/abs"}}', '{"folders": {"adr": ".claude/adr"}}',
+                    '{"folders": {"adr": "x", "contracts": "x"}}', "not json"):
+            write(self.project, ".cqas/config.json", bad)
+            r = self.run_check()
+            self.assertEqual(r.returncode, 2, bad)
+            self.assertIn(".cqas/config.json", r.stderr, bad)
+
+    def test_default_layout_in_config_is_the_default(self):
+        self.project_files()
+        write(self.project, ".cqas/config.json", json.dumps({"folders": {"adr": "adr"}}))
+        r = self.run_check()
+        self.assertEqual(self.context(r), "cQAS: project 1.0.6 = plugin 1.0.6, files complete")
+
     def test_subagent_start_json(self):
         self.project_files(stamp="1.0.4")
         r = self.run_check(event="SubagentStart")

@@ -37,7 +37,7 @@ A hook checks the version and the expected files whenever a session starts, so t
 ### What the script checks
 1. **Is this a cQAS project?** If `CLAUDE.md` has no cQAS block, exit 0 silently. A globally installed plugin runs the hook in every project, cQAS or not, so this must come first and cost almost nothing.
 2. **Versions**: read the stamp from the block and `version` from `plugin.json`. No stamp → infer from fingerprints (see Projects without a stamp) and report the guess as such.
-3. **Files and sections**: compare the project against a manifest the plugin ships per release, `upgrade/manifest-<version>.json`:
+3. **Files and sections**: compare the project against a manifest the plugin ships per release, `upgrade/manifest-<version>.json`, with paths mapped through the project's folder layout (`.cqas/config.json`, `shared-files-spec.md`):
    ```json
    {
      "version": "1.0.6",

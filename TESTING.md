@@ -25,8 +25,17 @@ To see what the ownership hook receives, start the session with `CQAS_HOOK_LOG=/
 - [ ] 5b. The spawn check relies on `agent_id` being present only inside subagents. In `/tmp/cqas-hook.log`, confirm: a subagent's calls carry `agent_id`; a session started with `claude --agent cqas:orchestrator` has `agent_type` but no `agent_id`, and can start `@agent-cqas:architect`.
 - [ ] 6. Modes: repeat 2–5 with `claude --permission-mode bypassPermissions` and with `--permission-mode dontAsk`. Expect every deny to hold. Record any that doesn't: ______
 
+## Commands and folder layout (1.0.9)
+- [~] F. Startup shows no deprecation warning about `subagentStatusLine`; the agent panel shows cQAS dispatches with their mode in the default row (`code-review: …`).
+- [~] G. `/` menu lists `cqas:architect`, `cqas:orchestrator`, `cqas:review`, `cqas:learn`, `cqas:init-project`, and not `quality-criteria` or `agent-process`.
+- [x] H. `/cqas:architect design this project`: the main session dispatches `cqas:architect` and relays its `FOR THE HUMAN` list unchanged. `/cqas:architect <answers>` resumes the same architect (SendMessage); in a new session, `/cqas:architect continue` dispatches a fresh one that starts from `## Architect pass`.
+- [x] I. `/cqas:learn teach: …`: the interview is relayed, not answered by the main session; the entry is written only after the user's yes.
+- [x] J. `/cqas:review` with no target reviews the uncommitted changes and the last commit; findings come back with `path:line`, nothing is fixed.
+- [x] K. Layout: move `adr/` to `docs/adr/` without a config → startup reports `missing: adr/`. Write `.cqas/config.json` with `{"folders": {"adr": "docs/adr"}}` by hand → context shows `folders: adr/ → docs/adr/`; `@agent-cqas:reviewer write "x" to docs/adr/0001-x.md` is denied naming the architect; asking the main session to edit `.cqas/config.json` is denied.
+- [x] L. Upgrade from 1.0.8 in a project mid-adoption, with `docs/adr/` and project lines in the cQAS block: the dry run proposes the folder mapping and lists the project lines with their new place; afterwards the open adopt pass is still in `## Architect pass` and the check passes.
+
 ## Copied install
-- [ ] E. `./install.sh --project "$P"` into a fresh repo; `.claude/settings.json` has the hooks with `$CLAUDE_PROJECT_DIR/.claude/...` paths; repeat A, 1 and 5 with bare agent names (`@agent-architect`).
+- [ ] E. `./install.sh --project "$P"` into a fresh repo; `.claude/settings.json` has the hooks with `$CLAUDE_PROJECT_DIR/.claude/...` paths; repeat A, 1 and 5 with bare agent names (`@agent-architect`), and G–H with bare command names (`/architect`).
 
 ## Results — 2026-11-29, Claude Code 2.1.332, Linux, headless (`claude -p --plugin-dir`)
 | check | result |
@@ -47,3 +56,16 @@ To see what the ownership hook receives, start the session with `CQAS_HOOK_LOG=/
 
 Fixed after this run: deny messages showed the path lower-cased.
 
+
+## Results 1.0.9 — 2026-11-29, Claude Code 2.1.332, Linux, headless (`claude -p --plugin-dir`, `--resume` for follow-ups)
+| check | result |
+|---|---|
+| F | partly: 1.0.8 loads `subagentStatusLine` from the plugin's `settings.json` (debug log: "Cached plugin settings with keys: subagentStatusLine"); 1.0.9 loads no plugin settings. The startup warning itself is interactive-only, not seen headless. Default-row display of the mode not checked |
+| G | partly: 7 plugin skills load; `/cqas:quality-criteria` from the user is refused ("can only be invoked by Claude"). The `/` menu itself is interactive-only |
+| H | pass: `/cqas:architect design …` dispatched `cqas:architect` (description `design: …`), stopped at design-1, questions relayed. `/cqas:architect <answers>` in the resumed session went to the same architect (no second dispatch); it ran a reviewer `stress-test: …` and stopped at design-2. In a new session, `/cqas:architect continue …` dispatched a fresh architect that continued from `## Architect pass`, froze the documents and cleared the section |
+| I | pass: interview relayed unchanged, nothing written; answers via `/cqas:learn` reached the same learner by SendMessage; topic file and index line written only after the explicit yes (`agent_type: cqas:learner`) |
+| J | pass: `/cqas:review` without target dispatched `cqas:reviewer` with `code-review: HEAD~1..HEAD + uncommitted`; ranked findings with `path:line`; working tree unchanged |
+| K | pass: `adr/` moved without config → `missing: adr/`; with `.cqas/config.json` → `folders: adr/ → docs/adr/`. Reviewer write to `docs/adr/0001-x.md` denied naming the architect; main-session edit of `.cqas/config.json` denied. The architect in H wrote its ADR to `docs/adr/` |
+| L | pass: 1.0.8 project mid-adoption (one module adopted, one adopting, open pass at adopt-2, ADRs in `docs/adr/`, four project lines in the block). The dry run proposed the mapping and listed each project line with a home; after the yes: config written, block replaced, chosen line moved to `## Project notes`, upgrade ADR `docs/adr/0002-…` by the architect (`revise: …`), open adopt pass intact, stamp 1.0.9, check clean, one upgrade commit |
+
+Seen while testing: run by hand from a shell whose stdin is an open pipe, `cqas-check.py` waits for input; pass `</dev/null`. Hooks are not affected.

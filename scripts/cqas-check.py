@@ -22,6 +22,9 @@ import os
 import re
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import cqas_layout  # noqa: E402
+
 BEGIN = re.compile(r"<!--\s*cqas:begin(?:\s+(\d+\.\d+\.\d+))?\s*-->")
 END = re.compile(r"<!--\s*cqas:end\s*-->")
 HEADING = re.compile(r"(?m)^## cQAS\s*$")
@@ -63,8 +66,13 @@ def section(text, heading):
     return text[m.end(): m.end() + nxt.start() if nxt else len(text)]
 
 
-def open_pass(project):
-    body = section(read(os.path.join(project, "docs/architecture.md")), "## Architect pass")
+def at(project, rel, layout):
+    """Project path of a default-layout path (cqas_layout)."""
+    return os.path.join(project, cqas_layout.to_project(rel, layout))
+
+
+def open_pass(project, layout):
+    body = section(read(at(project, "docs/architecture.md", layout)), "## Architect pass")
     if body is None:
         return None
     body = re.sub(r"<!--.*?-->", "", body, flags=re.S).strip()
@@ -94,19 +102,19 @@ def manifests(root):
     return out
 
 
-def guess_version(project, block):
+def guess_version(project, block, layout):
     """Fingerprints for projects without a stamp (upgrade-path.md)."""
-    arch = read(os.path.join(project, "docs/architecture.md")) or ""
+    arch = read(at(project, "docs/architecture.md", layout)) or ""
     if "--agent" in block or section(arch, "## Architect pass") is None:
         return "1.0.3", "≤ 1.0.3"
-    pass_body = open_pass(project)
+    pass_body = open_pass(project, layout)
     if LETTERED.search(block) or (pass_body and LETTERED.search(pass_body)):
         return "1.0.4", "1.0.4"
     return "1.0.5", "1.0.5"
 
 
-def adopting(project):
-    adrs = [p for p in glob.glob(os.path.join(project, "adr", "*.md"))
+def adopting(project, layout):
+    adrs = [p for p in glob.glob(os.path.join(glob.escape(at(project, "adr", layout)), "*.md"))
             if not os.path.basename(p).startswith("0000")]
     def is_adoption_adr(path):
         first = ((read(path) or "").splitlines() or [""])[0]
@@ -122,38 +130,41 @@ def adopting(project):
                for r in rows)
 
 
-def missing(project, manifest):
+def missing(project, manifest, layout):
+    """Expected files, folders and sections that are missing, named in the project's layout."""
     found = []
+    name = lambda rel: cqas_layout.to_project(rel, layout)  # noqa: E731
     for f in manifest.get("files", []):
-        if not os.path.isfile(os.path.join(project, f)):
-            found.append(f)
+        if not os.path.isfile(at(project, f, layout)):
+            found.append(name(f))
     for d in manifest.get("dirs", []):
-        if not os.path.isdir(os.path.join(project, d)):
-            found.append(d + "/")
+        if not os.path.isdir(at(project, d, layout)):
+            found.append(name(d) + "/")
     for f, heads in manifest.get("sections", {}).items():
-        text = read(os.path.join(project, f))
+        text = read(at(project, f, layout))
         if text is None:
             continue
-        found += [f"{f} {h}" for h in heads if section(text, h) is None]
+        found += [f"{name(f)} {h}" for h in heads if section(text, h) is None]
     adoption = manifest.get("adoption")
-    if adoption and adopting(project):
+    if adoption and adopting(project, layout):
         for f in adoption.get("files", []):
-            stem = os.path.splitext(f)[0]
-            if not glob.glob(os.path.join(project, stem + ".*")):
-                found.append(f)
+            stem = os.path.splitext(at(project, f, layout))[0]
+            if not glob.glob(glob.escape(stem) + ".*"):
+                found.append(name(f))
         for f, heads in adoption.get("sections", {}).items():
-            text = read(os.path.join(project, f)) or ""
-            found += [f"{f} {h}" for h in heads if section(text, h) is None]
+            text = read(at(project, f, layout)) or ""
+            found += [f"{name(f)} {h}" for h in heads if section(text, h) is None]
     return found
 
 
 def check(project, root):
-    """Return (stops, warnings, ok_line) or None if not a cQAS project."""
+    """Return (stops, warnings, ok_line, folders_note) or None if not a cQAS project."""
     text = read(os.path.join(project, "CLAUDE.md"))
     found = cqas_block(text) if text else None
     if found is None:
         return None
     stamp, block = found
+    layout, layout_problems = cqas_layout.load(project)
     plugin = plugin_version(root)
     known = manifests(root)
     stops, warns = [], []
@@ -163,7 +174,7 @@ def check(project, root):
     if stamp:
         project_v, label = stamp, stamp
     else:
-        project_v, label = guess_version(project, block)
+        project_v, label = guess_version(project, block, layout)
         label = f"{label} (guessed, no stamp)"
 
     if plugin is None:
@@ -181,15 +192,17 @@ def check(project, root):
                          "upgrade when convenient")
 
     manifest = known.get(project_v)
-    gaps = missing(project, manifest) if manifest else []
+    stops += layout_problems
+    gaps = missing(project, manifest, layout) if manifest else []
     if gaps:
         stops.append("missing: " + ", ".join(gaps))
-    pass_body = open_pass(project)
+    pass_body = open_pass(project, layout)
     if pass_body and LETTERED.search(pass_body):
         stops.append("open Architect pass uses lettered modes or stops — " + hint)
 
     ok = f"cQAS: project {label} = plugin {plugin}, files complete"
-    return stops, warns, ok
+    note = "; folders: " + cqas_layout.describe(layout) if layout else ""
+    return stops, warns, ok, note
 
 
 def emit_json(event, context, message=None):
@@ -213,8 +226,8 @@ def main(argv):
     result = check(project, root)
     if result is None:
         return 0
-    stops, warns, ok = result
-    line = "cQAS: " + "; ".join(stops + warns) if stops or warns else ok
+    stops, warns, ok, note = result
+    line = ("cQAS: " + "; ".join(stops + warns) if stops or warns else ok) + note
 
     if not event:
         print(line)

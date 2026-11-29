@@ -1,11 +1,12 @@
 ---
 name: agent-process
 description: cQAS multi-agent process — plan/architect/code/test flow, the fix, border and spec loops, the escalation template, file ownership, agent context boundaries, core vs. helper modules, adopting an existing project (recover, characterize, baseline, ratchet), and the formats of STATUS.md, glossary, helper index, layer map, contracts, ADRs and quality baseline. Use when running or planning a cQAS task, writing an escalation, running an architect phase, adopting an existing codebase, or editing one of the shared files.
+user-invocable: false
 ---
 
 # cQAS agent process
 
-cqas-version: 1.0.8
+cqas-version: 1.0.9
 
 ## In one screen
 - **Flow**: plan (human) → architect (human + architect agent: module cuts, contracts, ADRs) → code (module owners) → test and review (test agent, reviewer, doc agent, gates) → done.
@@ -22,7 +23,7 @@ cqas-version: 1.0.8
 |---|---|
 | Phases, loops, file ownership, running the architect phase | `references/agent-process-and-escalation.md` |
 | Where to draw agent borders, roles, core vs. helpers | `references/agent-context-boundaries.md` |
-| Formats of STATUS.md, glossary, helper index, layer map, contracts, ADRs, baseline | `references/shared-files-spec.md` |
+| Formats of STATUS.md, glossary, helper index, layer map, contracts, ADRs, baseline; folder layout (`.cqas/config.json`) | `references/shared-files-spec.md` |
 | Writing an escalation | `references/escalation-template.md` |
 | Adopting cQAS on an existing codebase | `references/existing-project-adoption.md` |
 | Version stamp, startup check, upgrading a project to a newer cQAS, overhaul triggers | `references/upgrade-path.md` |

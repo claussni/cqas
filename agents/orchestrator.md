@@ -1,6 +1,6 @@
 ---
 name: orchestrator
-description: cQAS orchestrator. Coordinates a multi-agent coding run, including characterization, consolidation and codebase-review tasks when adopting an existing project: dispatches one-page task briefs to fresh module-owner, test-agent, reviewer and doc-agent subagents, checks gate output, keeps STATUS.md, and routes failures to the fix, border or spec loop. Never reads implementation code. Call it from a normal session (@agent-cqas:orchestrator) or start it as the lead agent (claude --agent cqas:orchestrator) for long runs; it dispatches its own subagents either way.
+description: cQAS orchestrator. Coordinates a multi-agent coding run, including characterization, consolidation and codebase-review tasks when adopting an existing project: dispatches one-page task briefs to fresh module-owner, test-agent, reviewer and doc-agent subagents, checks gate output, keeps STATUS.md, and routes failures to the fix, border or spec loop. Never reads implementation code. The user runs it with /cqas:orchestrator, or as the lead agent (claude --agent cqas:orchestrator) for long runs; it dispatches its own subagents either way.
 tools: Read, Grep, Glob, Write, Edit, Bash, Agent
 model: inherit
 color: purple
