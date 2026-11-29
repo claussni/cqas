@@ -1,0 +1,191 @@
+"""Tests for scripts/cqas-check.py. Run: python3 -m unittest discover -s tests"""
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import unittest
+
+REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SCRIPT = os.path.join(REPO, "scripts", "cqas-check.py")
+FILES = ["STATUS.md", "docs/architecture.md", "docs/glossary.md", "docs/helpers.md",
+         "docs/quality-appendix.md"]
+
+
+def write(base, rel, text):
+    path = os.path.join(base, rel)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(text)
+
+
+def manifest(version, project=False, rules=(), sections=None):
+    return {"version": version, "files": FILES, "dirs": ["contracts", "adr"],
+            "sections": sections if sections is not None
+            else {"docs/architecture.md": ["## Architect pass"]},
+            "adoption": {"files": ["docs/quality-baseline.md"],
+                         "sections": {"STATUS.md": ["## Adoption", "## Backlog"]}},
+            "changes": {"project": project, "rules": list(rules)}}
+
+
+class CheckTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = os.path.join(self.tmp.name, "plugin")
+        self.project = os.path.join(self.tmp.name, "project")
+        os.makedirs(self.project)
+        self.plugin("1.0.6", [manifest("1.0.4", project=True), manifest("1.0.5", project=True),
+                              manifest("1.0.6", project=True)])
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def plugin(self, version, manifests):
+        write(self.root, ".claude-plugin/plugin.json", json.dumps({"version": version}))
+        for m in manifests:
+            write(self.root, f"upgrade/manifest-{m['version']}.json", json.dumps(m))
+
+    def project_files(self, stamp="1.0.6", block="- agents: cqas:architect\n", arch_pass="none"):
+        head = f"<!-- cqas:begin {stamp} -->\n" if stamp else ""
+        tail = "<!-- cqas:end -->\n" if stamp else ""
+        write(self.project, "CLAUDE.md", "# Project\n\n" + head + "## cQAS\n" + block + tail)
+        for f in FILES:
+            write(self.project, f, "# x\n")
+        write(self.project, "docs/architecture.md",
+              f"# Subsystem map\n\n## Architect pass\n<!-- note -->\n{arch_pass}\n\n## Modules\n")
+        for d in ("contracts", "adr"):
+            os.makedirs(os.path.join(self.project, d), exist_ok=True)
+
+    def run_check(self, event="SessionStart", args=()):
+        env = dict(os.environ, CLAUDE_PROJECT_DIR=self.project, CLAUDE_PLUGIN_ROOT=self.root)
+        stdin = json.dumps({"hook_event_name": event, "cwd": self.project}) if event else ""
+        return subprocess.run([sys.executable, SCRIPT, *args], input=stdin, env=env,
+                              capture_output=True, text=True, timeout=10)
+
+    def context(self, result):
+        return json.loads(result.stdout)["hookSpecificOutput"]["additionalContext"]
+
+    def test_no_claude_md_is_silent(self):
+        r = self.run_check()
+        self.assertEqual((r.returncode, r.stdout, r.stderr), (0, "", ""))
+
+    def test_claude_md_without_block_is_silent(self):
+        write(self.project, "CLAUDE.md", "# Project\nno cqas here\n")
+        r = self.run_check()
+        self.assertEqual((r.returncode, r.stdout, r.stderr), (0, "", ""))
+
+    def test_current_and_complete(self):
+        self.project_files()
+        r = self.run_check()
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(self.context(r), "cQAS: project 1.0.6 = plugin 1.0.6, files complete")
+
+    def test_context_entry_silent_when_complete(self):
+        self.project_files()
+        r = self.run_check(args=["--context"])
+        self.assertEqual((r.returncode, r.stdout), (0, ""))
+
+    def test_older_stamp_with_project_changes_stops(self):
+        self.project_files(stamp="1.0.4")
+        r = self.run_check()
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("project 1.0.4, plugin 1.0.6", r.stderr)
+        self.assertIn("init-project upgrade", r.stderr)
+        self.assertEqual(len(r.stderr.strip().splitlines()), 1)
+
+    def test_context_entry_reports_the_stop(self):
+        self.project_files(stamp="1.0.4")
+        r = self.run_check(args=["--context"])
+        self.assertEqual(r.returncode, 0)
+        self.assertIn("project 1.0.4, plugin 1.0.6", self.context(r))
+
+    def test_older_stamp_without_changes_warns(self):
+        self.plugin("1.0.6", [manifest("1.0.5", project=True), manifest("1.0.6")])
+        self.project_files(stamp="1.0.5")
+        r = self.run_check()
+        self.assertEqual(r.returncode, 0, r.stderr)
+        out = json.loads(r.stdout)
+        self.assertIn("no project or rule changes", out["systemMessage"])
+        self.assertIn("project 1.0.5, plugin 1.0.6", out["hookSpecificOutput"]["additionalContext"])
+
+    def test_rule_changes_alone_stop(self):
+        self.plugin("1.0.6", [manifest("1.0.5"), manifest("1.0.6", rules=["R17"])])
+        self.project_files(stamp="1.0.5")
+        self.assertEqual(self.run_check().returncode, 2)
+
+    def test_newer_stamp_stops(self):
+        self.project_files(stamp="1.0.9")
+        r = self.run_check()
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("update the plugin", r.stderr)
+
+    def test_no_stamp_with_103_fingerprints(self):
+        self.project_files(stamp=None, block="- start `claude --agent cqas:architect`\n")
+        r = self.run_check()
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("≤ 1.0.3 (guessed, no stamp)", r.stderr)
+
+    def test_no_stamp_plain_names_guesses_105(self):
+        self.project_files(stamp=None)
+        r = self.run_check()
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("project 1.0.5 (guessed, no stamp)", r.stderr)
+
+    def test_missing_architect_pass(self):
+        self.project_files()
+        write(self.project, "docs/architecture.md", "# Subsystem map\n\n## Modules\n")
+        r = self.run_check()
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("missing: docs/architecture.md ## Architect pass", r.stderr)
+
+    def test_missing_file_and_dir(self):
+        self.project_files()
+        os.remove(os.path.join(self.project, "docs/glossary.md"))
+        os.rmdir(os.path.join(self.project, "adr"))
+        r = self.run_check()
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("docs/glossary.md", r.stderr)
+        self.assertIn("adr/", r.stderr)
+
+    def test_open_pass_with_lettered_modes(self):
+        self.project_files(arch_pass="mode: C\nstop: C2 reached\nwaiting for: answers")
+        r = self.run_check()
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("lettered modes", r.stderr)
+
+    def test_adoption_files_checked_only_while_adopting(self):
+        self.project_files()
+        write(self.project, "adr/0001-adoption.md", "# ADR 0001: adoption of the codebase\n")
+        self.assertEqual(self.run_check().returncode, 0)  # no Adoption section: finished
+        write(self.project, "STATUS.md", "# Status\n\n## Adoption (existing projects only)\n"
+              "| module | char. tests | clauses | baseline | state |\n|---|---|---|---|---|\n"
+              "| billing | yes | 0 / 0 | 3 | adopting |\n")
+        r = self.run_check()
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("docs/quality-baseline.md", r.stderr)
+        self.assertIn("STATUS.md ## Backlog", r.stderr)
+
+    def test_subagent_start_json(self):
+        self.project_files(stamp="1.0.4")
+        r = self.run_check(event="SubagentStart")
+        self.assertEqual(r.returncode, 0)
+        out = json.loads(r.stdout)
+        self.assertEqual(out["hookSpecificOutput"]["hookEventName"], "SubagentStart")
+        self.assertIn("project 1.0.4, plugin 1.0.6", out["hookSpecificOutput"]["additionalContext"])
+        self.assertNotIn("systemMessage", out)
+
+    def test_by_hand_exit_code(self):
+        self.project_files(stamp="1.0.4")
+        r = self.run_check(event=None)
+        self.assertEqual(r.returncode, 1)
+        self.assertTrue(r.stdout.startswith("cQAS: project 1.0.4"))
+
+    def test_version_from_skill_for_copied_installs(self):
+        os.remove(os.path.join(self.root, ".claude-plugin/plugin.json"))
+        write(self.root, "skills/agent-process/SKILL.md", "# x\n\ncqas-version: 1.0.6\n")
+        self.project_files()
+        self.assertEqual(self.run_check().returncode, 0)
+
+
+if __name__ == "__main__":
+    unittest.main()

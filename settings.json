@@ -2,5 +2,33 @@
   "subagentStatusLine": {
     "type": "command",
     "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/subagent-statusline.py\""
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume|clear|compact|fork",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/cqas-check.py\""
+          },
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/cqas-check.py\" --context"
+          }
+        ]
+      }
+    ],
+    "SubagentStart": [
+      {
+        "matcher": "^(cqas:)?(orchestrator|architect)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/cqas-check.py\""
+          }
+        ]
+      }
+    ]
   }
 }

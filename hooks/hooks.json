@@ -1,0 +1,22 @@
+{
+  "description": "cQAS startup check: project version stamp and expected files",
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume|clear|compact|fork",
+        "hooks": [
+          {"type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/cqas-check.py\""},
+          {"type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/cqas-check.py\" --context"}
+        ]
+      }
+    ],
+    "SubagentStart": [
+      {
+        "matcher": "^(cqas:)?(orchestrator|architect)$",
+        "hooks": [
+          {"type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/cqas-check.py\""}
+        ]
+      }
+    ]
+  }
+}
