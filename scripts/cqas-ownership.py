@@ -73,7 +73,8 @@ def inside(path, base):
 def project_relative(path, project, cwd):
     """Path relative to the checkout it is in: the project, or a git worktree of it
     (e.g. an agent with isolation: worktree), so the map applies there too.
-    Lower-cased, so case-insensitive file systems can't be used to slip past it."""
+    Matching ignores case (see owners_of), so case-insensitive file systems can't be
+    used to slip past it."""
     if not path:
         return None, None
     full = os.path.realpath(os.path.join(cwd or project, path))
@@ -92,7 +93,7 @@ def project_relative(path, project, cwd):
         base = project if inside(full, project) else (cwd if inside(full, cwd) else None)
     if base is None:
         return None, full
-    return os.path.relpath(full, base).replace(os.sep, "/").lower(), full
+    return os.path.relpath(full, base).replace(os.sep, "/"), full
 
 
 def owners_of(rel, entries):
@@ -114,13 +115,13 @@ def check_write(hook, project, entries, create):
     rel, full = project_relative(path, project, hook.get("cwd"))
     if rel is None:
         return 0
-    matches = owners_of(rel, entries)
+    matches = owners_of(rel.lower(), entries)
     if not matches:
         return 0
     agent = bare(hook.get("agent_type"))
     if agent and all(agent in {bare(o) for o in owners if o} for owners in matches):
         return 0
-    if not agent and rel in {c.lower() for c in create} and not os.path.exists(full):
+    if not agent and rel.lower() in {c.lower() for c in create} and not os.path.exists(full):
         return 0  # init-project creating a missing template file from the main session
     named = sorted({bare(o) for owners in matches for o in owners if o})
     caller = f"the {agent} agent" if agent else "the main session"

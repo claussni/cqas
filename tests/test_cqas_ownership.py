@@ -128,7 +128,9 @@ class OwnershipTest(unittest.TestCase):
 
     def test_case_variants_are_matched(self):
         self.assertDenied(self.hook("Edit", "module-owner", file_path="CONTRACTS/x.md"))
-        self.assertDenied(self.hook("Edit", "module-owner", file_path="Status.md"))
+        self.assertDenied(self.hook("Edit", "module-owner", file_path="Status.md"), "Status.md")
+        self.write("STATUS.md", "x")
+        self.assertDenied(self.hook("Edit", None, file_path="STATUS.md"), "STATUS.md is owned")
 
     def test_worktree_paths_are_checked(self):
         wt = os.path.join(self.project, ".claude", "worktrees", "agent-1")

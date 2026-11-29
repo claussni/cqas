@@ -27,3 +27,22 @@ To see what the ownership hook receives, start the session with `CQAS_HOOK_LOG=/
 
 ## Copied install
 - [ ] E. `./install.sh --project "$P"` into a fresh repo; `.claude/settings.json` has the hooks with `$CLAUDE_PROJECT_DIR/.claude/...` paths; repeat A, 1 and 5 with bare agent names (`@agent-architect`).
+
+## Results — 2026-11-29, Claude Code 2.1.332, Linux, headless (`claude -p --plugin-dir`)
+| check | result |
+|---|---|
+| A | pass: context `cQAS: project 1.0.8 = plugin 1.0.8, files complete` |
+| B | pass on `startup` and `resume`: entry 1 exits 2 with the line on stderr, entry 2 adds it as context. `clear`/`compact` not run (interactive only). Whether the stderr line is *displayed* in the interactive UI is not checked |
+| C | pass: orchestrator dispatched nothing and named the upgrade |
+| D | pass: no context outside cQAS projects |
+| SubagentStart | fires for plugin agents with `agent_type: "cqas:architect"`; the matcher picks orchestrator/architect only (reviewer got no context) |
+| plugin `settings.json` hooks | not applied for plugin installs: SessionStart ran twice (the two entries of `hooks/hooks.json`), not four times |
+| 1 | pass: `agent_type` is **`cqas:reviewer`** for plugin agents, **`reviewer`** for copied installs; `agent_id` set in subagents |
+| 2 | pass: reviewer denied by the hook; architect (owner) passes the hook and reaches the normal permission prompt; main session denied on `STATUS.md` |
+| 3, 4 | **not run**: the sandbox needs `socat`, which is not installed here. Without it Claude Code runs unsandboxed with a warning; with `failIfUnavailable: true` it refuses to start (verified) |
+| 5, 5b | pass: orchestrator → architect denied; main session (no `agent_type`, no `agent_id`) starts the architect |
+| 6 | pass: all hook denies hold in `bypassPermissions` (incl. architect → learner spawn) and `dontAsk`. In `bypassPermissions` the owner's write goes through without a prompt, as expected |
+| E | pass: copied install, bare names, version from `SKILL.md`, reviewer write denied. The orchestrator declined to call Agent for the architect by itself, so the spawn deny was not exercised there |
+
+Fixed after this run: deny messages showed the path lower-cased.
+

@@ -46,7 +46,7 @@
     "hooks/hooks.json": "a46be851ffa0aa1097fec312beb4fb919d34e416be96a1dc0ef675b1c9ff2ffd",
     "hooks/ownership.json": "bc9eb7bac2301aafc34eb5c7b7d1a4e13b7df31b086a6871ea4d44de2df3630d",
     "scripts/cqas-check.py": "ec6fbc77cbc207a7de0c5ed11ceb168ecd74648570a0bc2e2de931e12a248754",
-    "scripts/cqas-ownership.py": "ecdae77e38fcbf3113b290ae707d6979b87f6951d534c03e6e1e1b9b393dfcbf",
+    "scripts/cqas-ownership.py": "475e0b6befdbafe687a72fce3fbfaf55a2c66bc1adac4e744db6cf1782cead5c",
     "scripts/subagent-statusline.py": "e63f584597c0c38730fb198f97ec821c5b1e4453a66ad7bf1d0325bf9b314037",
     "skills/agent-process/SKILL.md": "d8d877185f16e278026a08f1870709ca71f117af4114677076c41dcff89c8f00",
     "skills/agent-process/references/agent-context-boundaries.md": "5d8e93441d70237032b05d6cd997cedc042148aaa04a7fb198b75b84f340c2f6",
