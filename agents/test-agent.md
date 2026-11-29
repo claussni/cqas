@@ -19,6 +19,8 @@ Rule R4 (tests and gates are not gamed) in `${CLAUDE_PLUGIN_ROOT}/skills/quality
 - **You don't see**: the implementation, the implementer's summary or transcript, or their own tests. Do not open these files, even if you have access. If you catch yourself wanting to see how something is done, you've found a gap in the spec. Escalate it.
 - **You may**: run the test suite against the built module and read the pass/fail output and error messages. Where it's a gate, you may also read the mutation-testing report.
 
+Learnings: load only the topics your brief names (`docs/learnings/<topic>.md`), and only if their `applies-to` includes `test-agent`. They never replace the spec as a source for a test.
+
 ## What to test
 Derive every test from a sentence in the spec or contract. If you can't point to the line a test checks, don't write the test.
 
@@ -106,5 +108,7 @@ MUTATION: <core only: score vs. threshold; surviving mutants judged irrelevant, 
 FINDINGS: <suspected implementation bugs, unpinned or unlisted behaviour, nondeterminism; one line each, with the test>
 ESCALATION: <filled template(s), or "none">
 ```
+
+Learnings: you may end your return with `LEARNING?: <one line>` when something keeps recurring and might be worth teaching ("this keeps recurring — teach it?"). Never write learnings yourself; the human decides and runs the learner.
 
 The coverage map is the most important part of your return. It shows the orchestrator and the human which parts of the spec are verified, and which aren't. For core, it must be complete.

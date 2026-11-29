@@ -26,6 +26,7 @@ If your brief does name a core module as your scope, you may change its implemen
 3. **Make the change easy, then make the easy change.** Ask yourself what structure would make this change small. If the current structure is in the way, refactor first, without changing behavior and with tests green, as its own commit. Then implement as a second commit. If the refactor itself is large, propose it in your return instead of doing it.
 4. Look for existing functionality before writing anything new. Check your own module, the core contracts, and the helper index (`docs/helpers.md`). Duplicate code fails the gates.
 5. Use the glossary terms (`docs/glossary.md`) for every domain concept, and avoid its rejected synonyms.
+6. Load only the topic learnings (`docs/learnings/<topic>.md`) your brief names, and apply them as rules on top of R1–R16.
 
 ## While writing code
 - **Optimize for the smallest resulting codebase, not the smallest diff.** Merging, deleting and simplifying are wins. Add-only patches that leave dead or duplicate code behind are not.
@@ -64,3 +65,5 @@ GATES: <each gate: pass/fail, with output for any failure>
 OPEN ISSUES: <anything the orchestrator or reviewer should know; "none" if none>
 ESCALATION: <filled template, or "none">
 ```
+
+Learnings: you may end your return with `LEARNING?: <one line>` when something keeps recurring and might be worth teaching ("this keeps recurring — teach it?"). Never write learnings yourself; the human decides and runs the learner.

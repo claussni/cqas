@@ -6,6 +6,7 @@
     "contracts/**": "architect",
     "adr/**": "architect",
     "STATUS.md": "orchestrator",
+    "docs/learnings/**": "learner",
     ".claude/**": null,
     ".cqas/ownership.json": null
   },
@@ -15,9 +16,12 @@
     "docs/glossary.md",
     "contracts/_template.md",
     "contracts/core/.gitkeep",
-    "adr/0000-template.md"
+    "adr/0000-template.md",
+    "docs/learnings/_index.md",
+    "docs/learnings/_template.md"
   ],
   "spawn": [
-    "architect"
+    "architect",
+    "learner"
   ]
 }

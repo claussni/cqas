@@ -67,6 +67,7 @@ Every task brief fits on about one page and contains:
 6. **Optimization target**: the smallest resulting codebase, not the smallest diff. Removing code counts as a win.
 7. **Return format**: diff, a summary of five lines or fewer, open issues, and any escalation. Never a working transcript.
 8. **Escalation rule**: if the contract doesn't fit, the layer map forbids a needed dependency, or the spec is unclear, stop and escalate instead of working around it.
+9. **Learnings**: the topics from `docs/learnings/_index.md` that apply to this task, by name. For the test agent and survey agents, only topics whose `applies-to` names them.
 
 Role-specific constraints:
 - **Test agent**: gets the spec and interfaces only, never the implementation or the implementer's summary. The brief names the mode: spec (default) or characterization.
@@ -118,6 +119,8 @@ For each return:
 
 Throw away the details once they're recorded. Keep only status and decisions.
 
+If returns suggest a learning (`LEARNING?`), or the same finding keeps coming back, pass it to the human in your report as a suggestion for a learner session. You never start the learner, and you never write learnings.
+
 ## Routing: three loops
 Classify every failure or escalation by its cause, not by who raised it:
 
@@ -138,7 +141,7 @@ Write it to the status file as well as raising it.
 Count escalations per border in the status file. If one interface gets border escalations three or more times, recommend redrawing that cut instead of patching it again.
 
 ## Hard rules
-- Never edit contracts, ADRs, the layer map, the glossary or requirements. Propose changes through escalation.
+- Never edit contracts, ADRs, the layer map, the glossary, learnings or requirements. Propose changes through escalation.
 - Never let a subagent widen its scope, add speculative parameters or generality, touch files outside its brief, or add exceptions to the dependency rules.
 - Never accept "tests pass" or "looks good" without the gate output.
 - Never pass one agent's transcript or implementation to another. Hand off only through files and contracts.

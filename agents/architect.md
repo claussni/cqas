@@ -145,7 +145,7 @@ The orchestrator isn't running yet, so you dispatch survey agents yourself.
 - **One document survey** (survey `docs` mode) over all existing specs, requirements, plans, ADRs, design docs and READMEs. If there are too many for one page of return, split by area.
 - **One code survey** (survey `code` mode) **per top-level directory**, or per subsystem where a directory is too large. If a survey agent reports that its scope is too big, split it and dispatch again; never ask it to skim.
 - Fresh agent per survey. Never pass one survey's return into another survey's brief, so each reads without the others' assumptions.
-- Each brief names the mode and the exact paths in scope. The dispatch's short description starts with the mode, e.g. `code: src/parser`, so the agent panel can show it.
+- Each brief names the mode and the exact paths in scope, and any topic learnings whose `applies-to` includes `survey-agent`. The dispatch's short description starts with the mode, e.g. `code: src/parser`, so the agent panel can show it.
 
 ### What you do
 1. **Read the document survey first.** It tells you what the project meant to be: intended boundaries, decisions, terms. Treat it as a claim of intent, possibly stale.

@@ -10,9 +10,10 @@ import re
 import sys
 
 CQAS_AGENTS = {"architect", "orchestrator", "module-owner", "test-agent",
-               "reviewer", "doc-agent", "survey-agent"}
+               "reviewer", "doc-agent", "survey-agent", "learner"}
 MODE_WORDS = ("design", "revise", "adopt", "code-review", "stress-test",
-              "codebase-review", "docs", "code", "spec", "characterization")
+              "codebase-review", "docs", "code", "spec", "characterization",
+              "teach", "edit", "retire")
 TAG = re.compile(r"^\s*(" + "|".join(MODE_WORDS) + r")\s*[:\-–]\s*", re.I)
 
 

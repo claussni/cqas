@@ -1,4 +1,4 @@
-# Shared files: CLAUDE.md block, STATUS.md, glossary, helper index, layer map, contracts, ADRs, quality baseline
+# Shared files: CLAUDE.md block, STATUS.md, glossary, helper index, layer map, contracts, ADRs, quality baseline, topic learnings
 
 These files carry state between short-lived agents. Ownership is defined in `agent-process-and-escalation.md` (File ownership). Keep each one small: they are read into many contexts, so every line costs. Starter versions are in the `init-project` skill's `templates/` folder.
 
@@ -243,3 +243,44 @@ Rules:
 - An entry whose violation is gone must be removed in the same commit; CI fails if the baseline lists a violation that no longer exists.
 - Entries added by an upgrade carry the rule and the version that introduced or tightened it, e.g. `R16 (1.0.6)`, and are covered by the upgrade ADR. A project that finished adoption gets the file back for them.
 - The orchestrator reports the trend in STATUS.md; the reviewer doesn't report baseline entries that a diff leaves unchanged.
+
+---
+
+## Topic learnings (`docs/learnings/`)
+**Writer**: the learner only, after the human confirmed each entry. **Readers**: agents whose brief names the topic. **Purpose**: rules and preferences the human taught this project (layer 2), organised by topic. Design: `skill-layering-and-feedback.md`.
+
+`docs/learnings/_index.md`, one line per topic, always small enough to put in a brief:
+```markdown
+| topic | applies when | applies-to | scope | review |
+|-------|--------------|------------|-------|--------|
+| [java-coding](java-coding.md) | writing or reviewing Java | module-owner, reviewer, test-agent | project | 2027-05-01 |
+```
+
+`docs/learnings/<topic>.md`:
+```markdown
+---
+name: Java coding
+description: writing or reviewing Java in this project
+applies-to: [module-owner, reviewer, test-agent]
+scope: project
+review: 2027-05-01
+---
+
+# Java coding
+
+## Return Optional, never null, from public methods
+- kind: rule
+- origin: T-31, a null from orders.find() crashed billing
+- applies: public methods of domain modules
+- not when: generated code; core/persistence (see ADR 0007)
+- counter-example: a private helper inside one class may return null
+- taught: 2026-11-29   review: 2027-05-01
+```
+
+Rules:
+- Every entry has its origin, boundaries and a counter-example; what the human didn't answer is left out.
+- Layer 2 adds to or tightens the cQAS rules, never weakens them; a conflict with a rule, a contract, an ADR or another learning needs the human, and against a rule an ADR.
+- The orchestrator names topics in briefs; agents load only those. Test and survey agents get only topics whose `applies-to` names them, and such topics hold no implementation details of the project.
+- The reviewer flags entries past their review date, and entries that contradict each other or a contract.
+- Agents may suggest a learning session in their returns; only the learner writes.
+

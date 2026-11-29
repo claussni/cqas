@@ -116,6 +116,25 @@ class OwnershipTest(unittest.TestCase):
     def test_spawn_other_agents_from_subagent_allowed(self):
         self.assertIsNone(self.hook("Agent", "cqas:architect", subagent_type="cqas:reviewer"))
 
+    def test_learner_owns_learnings(self):
+        for agent in ("learner", "cqas:learner"):
+            self.assertIsNone(self.hook("Write", agent, file_path="docs/learnings/java-coding.md"))
+        self.assertDenied(self.hook("Edit", "cqas:reviewer", file_path="docs/learnings/java-coding.md"),
+                          "learner")
+        self.assertDenied(self.hook("Edit", "cqas:orchestrator", file_path="docs/learnings/_index.md"))
+        self.assertDenied(self.hook("Write", "learner", file_path="contracts/x.md"), "architect")
+
+    def test_main_session_creates_learnings_index_once(self):
+        self.assertIsNone(self.hook("Write", None, file_path="docs/learnings/_index.md"))
+        self.write("docs/learnings/_index.md", "x")
+        self.assertDenied(self.hook("Edit", None, file_path="docs/learnings/_index.md"))
+        self.assertDenied(self.hook("Write", None, file_path="docs/learnings/java.md"))
+
+    def test_spawn_learner_from_subagent_denied(self):
+        self.assertDenied(self.hook("Agent", "cqas:orchestrator", subagent_type="cqas:learner"), "learner")
+        self.assertDenied(self.hook("Agent", "reviewer", subagent_type="learner"))
+        self.assertIsNone(self.hook("Agent", None, subagent_type="cqas:learner"))
+
     def test_non_cqas_project_passes(self):
         self.write("CLAUDE.md", "# no cqas\n")
         self.assertIsNone(self.hook("Edit", "module-owner", file_path="contracts/x.md"))

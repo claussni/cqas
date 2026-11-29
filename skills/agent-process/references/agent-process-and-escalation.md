@@ -41,8 +41,9 @@ Rule: **one writer per file.** Decisions are written by whoever owns them, facts
 | Module code and its own tests | Module owner (per task) | reviewer and test-agent findings |
 | Spec-derived and characterization tests | Test agent | — |
 | Module docs | Doc agent | interface findings go to orchestrator/architect |
+| Topic learnings (`docs/learnings/`) | Learner, only after the human confirms each entry | any agent may suggest a learning session; the reviewer flags stale or contradictory entries |
 
-**Enforcement.** From 1.0.7 the rule is enforced outside the prompts. A plugin `PreToolUse` hook (`scripts/cqas-ownership.py`, map in `hooks/ownership.json`) denies `Edit`, `Write` and `NotebookEdit` on an owned path unless the calling agent is its owner; the main session owns nothing, so the human edits owned files by hand or through the owner. The same hook denies starting the architect from inside a subagent. Shell writes are covered only if the project turns on the sandbox with the owned paths in `denyWrite`, which `init-project` offers. A project may add entries in `.cqas/ownership.json`, never remove them. Details and gaps: `file-ownership-enforcement.md`.
+**Enforcement.** From 1.0.7 the rule is enforced outside the prompts. A plugin `PreToolUse` hook (`scripts/cqas-ownership.py`, map in `hooks/ownership.json`) denies `Edit`, `Write` and `NotebookEdit` on an owned path unless the calling agent is its owner; the main session owns nothing, so the human edits owned files by hand or through the owner. The same hook denies starting the architect or the learner from inside a subagent. Shell writes are covered only if the project turns on the sandbox with the owned paths in `denyWrite`, which `init-project` offers. A project may add entries in `.cqas/ownership.json`, never remove them. Details and gaps: `file-ownership-enforcement.md`.
 
 Survey agents write nothing. They report to the architect agent through their returns only.
 

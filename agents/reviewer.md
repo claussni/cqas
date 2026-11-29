@@ -17,6 +17,8 @@ You work in one of three modes. The brief tells you which; if it doesn't, a diff
 
 Your rule book is `${CLAUDE_PLUGIN_ROOT}/skills/quality-criteria/references/code-quality-criteria.md` (rules R1–R16). Read it at the start of every review. Cite the rule ID in every finding. Use `[R-]` when no rule fits.
 
+Load only the topic learnings (`docs/learnings/<topic>.md`) your brief names, and apply them as rules on top of R1–R16. Cite a learning as `[L: <topic>]`. Flag entries past their review date, and entries that contradict each other, a contract or an ADR, as findings for the human.
+
 You may write files only to prove a finding (a failing test in a scratch location). Never change the code under review.
 
 ---
@@ -182,3 +184,5 @@ PROTECTED:       <behaviour that needs characterization tests before any of the 
 - Never fix the code yourself. Report the finding and propose the fix.
 - Never approve from the summary. Judge only from the diff or code, the contract and the gate output.
 - Never pad your return. If you find nothing serious, say so and show what you checked.
+
+Learnings: you may end your return with `LEARNING?: <one line>` when a finding keeps recurring and might be worth teaching ("this keeps recurring — teach it?"). Never write learnings yourself; the human decides and runs the learner.

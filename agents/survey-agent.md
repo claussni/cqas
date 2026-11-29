@@ -23,6 +23,7 @@ You work in one of two modes, `docs` or `code`. The brief tells you which, and n
 - **Don't fill gaps.** If you can't tell what something is for, say so. Don't invent a purpose.
 - **Use the project's own words** for domain terms, exactly as written, including inconsistent spellings. Inconsistency is information.
 - **Keep the return to about one page.** Compress by leaving out detail, never by leaving out findings.
+- **Learnings**: read only topics your brief names, and only if their `applies-to` includes `survey-agent`. You never write them.
 
 ---
 

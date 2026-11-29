@@ -19,6 +19,11 @@ def write(base, rel, text):
         f.write(text)
 
 
+def text(rel):
+    with open(os.path.join(REPO, rel), encoding="utf-8") as f:
+        return f.read()
+
+
 def manifest(version, project=False, rules=(), sections=None):
     return {"version": version, "files": FILES, "dirs": ["contracts", "adr"],
             "sections": sections if sections is not None
@@ -179,6 +184,29 @@ class CheckTest(unittest.TestCase):
         r = self.run_check(event=None)
         self.assertEqual(r.returncode, 1)
         self.assertTrue(r.stdout.startswith("cQAS: project 1.0.4"))
+
+    def test_real_manifest_expects_learnings_index(self):
+        version = json.loads(text(".claude-plugin/plugin.json"))["version"]
+        self.root = REPO
+        self.project_files(stamp=version)
+        r = self.run_check()
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("docs/learnings/_index.md", r.stderr)
+        self.assertIn("docs/learnings/", r.stderr)
+        write(self.project, "docs/learnings/_index.md", "# Learnings index\n")
+        r = self.run_check()
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("files complete", self.context(r))
+
+    def test_real_manifests_are_consistent(self):
+        plugin = json.loads(text(".claude-plugin/plugin.json"))["version"]
+        snippet = text("skills/init-project/templates/CLAUDE.md.snippet")
+        skill = text("skills/agent-process/SKILL.md")
+        self.assertIn(f"<!-- cqas:begin {plugin} -->", snippet)
+        self.assertIn(f"cqas-version: {plugin}", skill)
+        self.assertTrue(os.path.exists(os.path.join(REPO, "upgrade", f"manifest-{plugin}.json")))
+        changelog = text("CHANGELOG.md")
+        self.assertIn(f"## {plugin} ", changelog)
 
     def test_version_from_skill_for_copied_installs(self):
         os.remove(os.path.join(self.root, ".claude-plugin/plugin.json"))

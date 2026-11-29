@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.0.8 — 2026-11-29
+cQAS learns from you, per project and per topic, without changing its rules.
+
+- New agent `learner` (`teach`, `edit`, `retire`): the only writer of topic learnings in `docs/learnings/`. It interviews the human in stops and writes an entry only after an explicit yes to the read-back.
+- Storage: `docs/learnings/_index.md` (one line per topic) and `docs/learnings/<topic>.md` with frontmatter (name, description, applies-to, scope, review) and entries with origin, boundaries and a counter-example. Templates in `init-project`; format in `shared-files-spec.md`.
+- Ownership: `docs/learnings/**` → learner; the hook also denies starting the learner from inside a subagent. `init-project` offers an `ask` rule for learnings writes and adds the path to the sandbox block.
+- The orchestrator names relevant topics in each brief; agents load only those, test and survey agents only topics that apply to them. Agents may suggest a learning (`LEARNING?`) but never write one; the reviewer flags stale or contradictory entries.
+- Skills are static; learnings are layer 2 and may only add or tighten. Design: `references/skill-layering-and-feedback.md`.
+
+### Project changes
+- CLAUDE.md block: replaced (learner; relay its questions)
+- docs/learnings/: add `_index.md` and `_template.md` if missing
+- .claude/settings.json: optional `ask` rule and sandbox path for `docs/learnings/`, added by the user
+
+### Rule changes
+- none
+
 ## 1.0.7 — 2026-11-29
 File ownership is enforced, not just stated.
 

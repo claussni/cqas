@@ -27,13 +27,14 @@ Both modes:
 - `templates/docs/quality-appendix.md` → `docs/quality-appendix.md`
 - `templates/contracts/_template.md` → `contracts/_template.md`, plus an empty `contracts/core/` with a `.gitkeep`
 - `templates/adr/0000-template.md` → `adr/0000-template.md`
+- `templates/docs/learnings/_index.md` → `docs/learnings/_index.md`, and `templates/docs/learnings/_template.md` → `docs/learnings/_template.md`
 
 Adopt mode only:
 - `templates/docs/quality-baseline.md` → `docs/quality-baseline.md`
 - `STATUS.md` gets `templates/STATUS.adoption.md` inserted before `## Open issues`
 - `docs/architecture.md` keeps the "Known violations" section; in new mode, leave it out
 
-Write each file once, in its final form. `STATUS.md`, `docs/architecture.md`, `docs/glossary.md` and the templates in `contracts/` and `adr/` are owned files: the ownership hook lets the main session create them when they are missing, but not change them afterwards.
+Write each file once, in its final form. `STATUS.md`, `docs/architecture.md`, `docs/glossary.md`, `docs/learnings/` and the templates in `contracts/` and `adr/` are owned files: the ownership hook lets the main session create them when they are missing, but not change them afterwards.
 
 ## 3. CLAUDE.md
 Append `templates/CLAUDE.md.snippet` to the project's `CLAUDE.md` (create it if missing), unless it already has a cQAS block: a `<!-- cqas:begin` marker or a `## cQAS` heading. If it has one, leave it and say so (the `upgrade` mode replaces it).
@@ -41,18 +42,21 @@ Append `templates/CLAUDE.md.snippet` to the project's `CLAUDE.md` (create it if 
 The snippet's first line, `<!-- cqas:begin X.Y.Z -->`, is the project's version stamp. Write it with the current plugin version (`cqas-version` in the `agent-process` skill). Everything between the markers belongs to cQAS; everything outside them belongs to the project.
 
 ## 3a. Offer the sandbox settings
-Owned files (contracts, ADRs, the subsystem map, the glossary, `STATUS.md`) are protected from the file tools by the plugin's ownership hook, but not from shell commands. Offer the user this block for the project's `.claude/settings.json`. Show it, and let the user add it by hand: in a cQAS project the hook doesn't let Claude write under `.claude/`.
+Owned files (contracts, ADRs, the subsystem map, the glossary, `STATUS.md`, the learnings) are protected from the file tools by the plugin's ownership hook, but not from shell commands. Offer the user this block for the project's `.claude/settings.json`. Show it, and let the user add it by hand: in a cQAS project the hook doesn't let Claude write under `.claude/`.
 ```json
 {
   "sandbox": {
     "enabled": true,
     "filesystem": {
-      "denyWrite": ["./contracts/**", "./adr/**", "./docs/architecture.md", "./docs/glossary.md", "./STATUS.md"]
+      "denyWrite": ["./contracts/**", "./adr/**", "./docs/architecture.md", "./docs/glossary.md", "./STATUS.md", "./docs/learnings/**"]
     }
+  },
+  "permissions": {
+    "ask": ["Edit(/docs/learnings/**)", "Write(/docs/learnings/**)"]
   }
 }
 ```
-Say that `allowUnsandboxedCommands: false` and `failIfUnavailable: true` hold firmly only in managed settings (README, File ownership). Skip this step if the user declines or the block is already there.
+Say that `allowUnsandboxedCommands: false` and `failIfUnavailable: true` hold firmly only in managed settings (README, File ownership). The `ask` rule makes the user confirm every learning the learner writes. Skip this step if the user declines or the block is already there.
 
 ## 4. Fill in only what you can detect
 - The language and the test, lint and type-check commands in `docs/quality-appendix.md`.

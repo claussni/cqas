@@ -1,6 +1,6 @@
 # cQAS – Code Quality Agent Setup
 
-A Claude Code plugin for multi-agent coding that produces correct, small, well-structured code, on new projects and on existing codebases. Seven agents with narrow contexts, ranked quality rules R1–R16, an explicit escalation process, and templates for the project files the agents share.
+A Claude Code plugin for multi-agent coding that produces correct, small, well-structured code, on new projects and on existing codebases. Eight agents with narrow contexts, ranked quality rules R1–R16, an explicit escalation process, and templates for the project files the agents share.
 
 ## What's inside
 
@@ -16,7 +16,8 @@ cqas/
 │   ├── module-owner.md        # implements one task in one module
 │   ├── test-agent.md          # spec tests; characterization tests for existing code
 │   ├── reviewer.md            # code review; border stress test; codebase review
-│   └── doc-agent.md           # docs from the public surface only
+│   ├── doc-agent.md           # docs from the public surface only
+│   └── learner.md             # turns what you teach into topic learnings, after an interview
 ├── skills/
 │   ├── quality-criteria/      # R1–R16 quick reference + full rules, size levers
 │   ├── agent-process/         # loops, escalation, boundaries, file formats, adoption
@@ -72,6 +73,7 @@ Everything runs from a normal `claude` session. Two agents lead and dispatch the
 | reviewer | `code-review` a diff · `stress-test` a module map · `codebase-review` one module as it stands |
 | test-agent | `spec` (default) · `characterization` of existing behaviour |
 | survey-agent | `docs` · `code` (dispatched by the architect, not by you) |
+| learner | `teach` a lesson (default) · `edit` an entry · `retire` an entry |
 
 Without a mode, the architect works it out from the repo (an open pass continues; no map yet means `design` or `adopt`) and tells you which it picked.
 
@@ -121,8 +123,15 @@ It shows a dry run first, and writes nothing until you say yes. It then replaces
 
 **Startup check.** A hook runs `scripts/cqas-check.py` when a session starts, and again when the orchestrator or architect starts. In a cQAS project it compares the stamp with the plugin version and checks the expected files. If the project needs the upgrade, you see a one-line message, and the orchestrator and architect wait until it is done. Projects without a cQAS block are skipped at once. The script needs `python3`.
 
+### Teaching cQAS
+The cQAS rules change only with releases. What you want this project to do differently goes into **topic learnings** in `docs/learnings/`, for example *Java coding* or *Review severity*. Only the learner writes them, and only from what you tell it:
+```
+> @agent-cqas:learner teach: public methods return Optional, never null
+```
+It interviews you in stops: it restates the lesson, asks for the case behind it, when it applies and when it doesn't, which topic and roles it belongs to, and a review date, and it checks for conflicts with the rules, contracts and other learnings. It writes the entry only after you confirm the read-back. `edit` and `retire` work the same way. The orchestrator names the relevant topics in each task brief, and agents load only those. Other agents may suggest a lesson ("this keeps recurring — teach it?"); they never write one. Learnings may tighten the rules, never weaken them. Design: `skills/agent-process/references/skill-layering-and-feedback.md`.
+
 ### File ownership
-Every shared file has one writer: the architect owns `docs/architecture.md`, `docs/glossary.md`, `contracts/` and `adr/`; the orchestrator owns `STATUS.md`. A plugin hook enforces this. It denies `Edit`/`Write` on an owned file to every other agent and to the main session, and it denies starting the architect from inside another agent. Nobody but you writes `.claude/` in a cQAS project. When Claude is denied, it asks the owner agent or asks you to make the edit. A project can add entries in `.cqas/ownership.json`, but can't remove any.
+Every shared file has one writer: the architect owns `docs/architecture.md`, `docs/glossary.md`, `contracts/` and `adr/`; the orchestrator owns `STATUS.md`; the learner owns `docs/learnings/`. A plugin hook enforces this. It denies `Edit`/`Write` on an owned file to every other agent and to the main session, and it denies starting the architect or the learner from inside another agent. Nobody but you writes `.claude/` in a cQAS project. When Claude is denied, it asks the owner agent or asks you to make the edit. A project can add entries in `.cqas/ownership.json`, but can't remove any.
 
 The hook doesn't see shell commands. To close that gap, turn on the sandbox with the owned paths in `denyWrite`; `/cqas:init-project` offers the block for `.claude/settings.json`. The escape hatches hold firmly only in **managed settings**, because an agent could in principle edit project settings:
 ```json
@@ -132,7 +141,7 @@ The hook doesn't see shell commands. To close that gap, turn on the sandbox with
     "allowUnsandboxedCommands": false,
     "failIfUnavailable": true,
     "filesystem": {
-      "denyWrite": ["./contracts/**", "./adr/**", "./docs/architecture.md", "./docs/glossary.md", "./STATUS.md"]
+      "denyWrite": ["./contracts/**", "./adr/**", "./docs/architecture.md", "./docs/glossary.md", "./STATUS.md", "./docs/learnings/**"]
     }
   }
 }
