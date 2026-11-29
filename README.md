@@ -7,7 +7,7 @@ A Claude Code plugin for multi-agent coding that produces correct, small, well-s
 ```
 cqas/
 ├── .claude-plugin/
-│   ├── plugin.json            # plugin manifest (v1.0.0)
+│   ├── plugin.json            # plugin manifest (version)
 │   └── marketplace.json       # makes this repo its own marketplace
 ├── agents/
 │   ├── architect.md           # borders, contracts, ADRs, glossary; recovers existing projects
@@ -20,9 +20,13 @@ cqas/
 ├── skills/
 │   ├── quality-criteria/      # R1–R16 quick reference + full rules, size levers
 │   ├── agent-process/         # loops, escalation, boundaries, file formats, adoption
-│   └── init-project/          # /cqas:init-project — new or adopt mode; creates the shared files
-├── settings.json              # agent-panel rows that show each cQAS agent's mode
-├── scripts/subagent-statusline.py
+│   └── init-project/          # /cqas:init-project — new, adopt or upgrade mode; creates the shared files
+├── hooks/hooks.json           # startup check: project version and expected files
+├── upgrade/                   # per-release manifests: expected files, changes, file hashes
+├── settings.json              # agent-panel rows; hooks for copied installs
+├── scripts/                   # cqas-check.py (startup check), subagent-statusline.py
+├── tests/                     # python3 -m unittest discover -s tests
+├── dev/manifest-hashes.py     # release helper: file hashes for the manifest
 ├── install.sh                 # fallback install without the plugin system
 ├── CHANGELOG.md
 └── README.md
@@ -46,7 +50,7 @@ Components are namespaced: `cqas:orchestrator`, `cqas:reviewer`, `/cqas:init-pro
 ./install.sh --global            # copies into ~/.claude
 ./install.sh --project [DIR]     # copies into DIR/.claude
 ```
-Existing files are skipped unless you pass `--force`. Agents are then named without the `cqas:` prefix.
+Existing files are skipped unless you pass `--force`. `--upgrade` replaces cQAS files you haven't edited since an earlier release and lists the ones you have. The hooks are merged into the target `settings.json`. Agents are then named without the `cqas:` prefix.
 
 ## Use
 
@@ -105,6 +109,15 @@ Before Phase 2, add a script that runs the gates and writes `docs/quality-baseli
 ### Seeing the mode
 While cQAS agents run, the agent panel below the prompt shows each one with its mode, for example `cQAS reviewer · stress-test · orders↔billing · 12k tok`. Other agents keep the default row. The plugin ships this as a `subagentStatusLine` default (needs `python3`, plugin install only); your own `subagentStatusLine` setting overrides it.
 
+### Upgrading a project
+Each project records the cQAS version it was set up with, as a stamp in its `CLAUDE.md` block (`<!-- cqas:begin 1.0.6 -->`). After you update the plugin:
+```
+> /cqas:init-project upgrade
+```
+It shows a dry run first, and writes nothing until you say yes. It then replaces the cQAS block, adds missing files and sections without touching existing content, re-baselines the gates for changed rules, and has the architect record an upgrade ADR. It never changes code or tests. A review of the code against the new rules is recommended afterwards, one `codebase-review` per module. It becomes required for a module only when working in it shows the need (`references/upgrade-path.md`).
+
+**Startup check.** A hook runs `scripts/cqas-check.py` when a session starts, and again when the orchestrator or architect starts. In a cQAS project it compares the stamp with the plugin version and checks the expected files. If the project needs the upgrade, you see a one-line message, and the orchestrator and architect wait until it is done. Projects without a cQAS block are skipped at once. The script needs `python3`.
+
 ### Gates
 Put the mechanical checks from `docs/quality-appendix.md` into CI: tests, types, lint with the R11 limits, duplication, dependency/layer check with the R16 budget, and a security scan. In adopted projects, compare them against the baseline. The rules work best as failing checks, not prose.
 
@@ -116,6 +129,10 @@ You can also use the pieces on their own. For example, ask for a `cqas:reviewer`
 claude plugin validate .                    # check manifest and marketplace
 claude --plugin-dir .                       # try the plugin without installing it
 ```
-Raise `version` in `.claude-plugin/plugin.json` on every release, because installed users stay on the pinned version until it changes. Record each change in `CHANGELOG.md`.
+Raise `version` in `.claude-plugin/plugin.json` on every release, because installed users stay on the pinned version until it changes. Each release also needs:
+- `cqas-version` in `skills/agent-process/SKILL.md` and the stamp in `skills/init-project/templates/CLAUDE.md.snippet`, both set to the new version
+- a `CHANGELOG.md` entry with `### Project changes` and `### Rule changes`
+- `upgrade/manifest-<version>.json`, with `changes` mirroring those subsections; then `python3 dev/manifest-hashes.py <version>` as the last step before the release commit
+- `python3 -m unittest discover -s tests`
 
 The reference docs in `skills/*/references/` are the canonical versions. If you keep a copy elsewhere (for example in a claude.ai Project), sync it from here.

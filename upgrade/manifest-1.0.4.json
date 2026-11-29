@@ -30,5 +30,36 @@
   "changes": {
     "project": true,
     "rules": []
+  },
+  "hashes": {
+    "CHANGELOG.md": "eac90f85b1cec51b45d9ea56f6287d2315693237b74bc91617635a516231d2a4",
+    "agents/architect.md": "d282768bfb460a66160c51f40b7ae1831152e62fa3b92816e727d8d589958f5d",
+    "agents/doc-agent.md": "e764da086b95c2b2540a4373fe8fb56ef4e0cdb7d35a85d6fe14774fc860ac87",
+    "agents/module-owner.md": "93202ca4b94eceef79d0ed34b71fbf231ca196b4c3f9e070fd9ab0afd6f513e7",
+    "agents/orchestrator.md": "06feedeca8d291bde49657acef1cf7ddd1f96d4e29c87677e3b8287c40d5b5e0",
+    "agents/reviewer.md": "6c3bed8c3465dc8f6c9e9ca81e86d13ddade96418d552edbeafbf34dee071675",
+    "agents/survey-agent.md": "c910db728524d67bb239e730d2f930aebfbf25c52af85d9a2d19e5d7e90fc93c",
+    "agents/test-agent.md": "34ae9a672e3c69deebc5cf5e44a57e1fe6bea1b8597372726e0b32a3dba30bec",
+    "scripts/subagent-statusline.py": "1f6e6f77275c13a025b512b4a6b2554392754721d4246a0c81c1a8eb8155ec63",
+    "skills/agent-process/SKILL.md": "4484b22bd503a5720dff7ed109bc62f602f472520dc78ba91c7140ee2b80c368",
+    "skills/agent-process/references/agent-context-boundaries.md": "5d8e93441d70237032b05d6cd997cedc042148aaa04a7fb198b75b84f340c2f6",
+    "skills/agent-process/references/agent-process-and-escalation.md": "7c5cd4c96de42482636d2780a9078e0b28f3982ff9aeb1b915b6bdb872fbeb75",
+    "skills/agent-process/references/escalation-template.md": "03a43e9393c597c0607b143acda0b4d8892a2ff893a8cf93d959e8034c6d5eb4",
+    "skills/agent-process/references/existing-project-adoption.md": "7f7898c4fc9cb4cc6d53f47e2c8d2c393e143cdabb62f6ebc94184c2f9b1ab45",
+    "skills/agent-process/references/shared-files-spec.md": "53cc774be7bc81389f9c27332d3bd4712b43cb208153023d63e27d53a17db106",
+    "skills/init-project/SKILL.md": "b25dc7d7d46e9b0ac251c3c86b999093c687896d024c4b8f775d59d87e550a36",
+    "skills/init-project/templates/CLAUDE.md.snippet": "fa2f165c3bf680b4e77a013e90193270a99d82ebc62d7f952d4a0bfe58bf4530",
+    "skills/init-project/templates/STATUS.adoption.md": "d21673ae173aaf6617a00f8b7fa852a0e3f34295049be873e6984a648e1cd62e",
+    "skills/init-project/templates/STATUS.md": "d63db3875f01f0f448aeead18c24caca1151a0855c755f44df00b8c3f10a3eba",
+    "skills/init-project/templates/adr/0000-template.md": "67aa4910f9a82963e809fa5c93c8bda51efa4a87896ed9525233ec55efe39bf3",
+    "skills/init-project/templates/contracts/_template.md": "42003cea6ae4b7770c269e3e4c0dba59d838844f230aff60f0bed458c15f2c02",
+    "skills/init-project/templates/docs/architecture.md": "597c0029770d50730408b12932106aa677e4a3b9a4d58286c0a5c579d08db540",
+    "skills/init-project/templates/docs/glossary.md": "da4374349f657b91683b77c7c70416373701241003846573d6fc69e19d750e4d",
+    "skills/init-project/templates/docs/helpers.md": "4eebbab84fbe0019fc7f78b626c6cf4d1263d53579dca8a2b13f1f959677432a",
+    "skills/init-project/templates/docs/quality-appendix.md": "e5bc21706ca1afa330c318e97429f16ec4b053c005802b3346dc587f5aa1232e",
+    "skills/init-project/templates/docs/quality-baseline.md": "9c736ba36b2dc5753d53973966304bc38e1c5fb55e4b66ba3c0c3b23c82621df",
+    "skills/quality-criteria/SKILL.md": "8c6946b6ef41089d6b7da888312b4c2b08990df706bb555cacc5da1622d21d55",
+    "skills/quality-criteria/references/agent-code-size-levers.md": "e7bb11a6ab0493b48aeda1d79d2519756ddfe79f81267cc4b898feb0aa2ad3e3",
+    "skills/quality-criteria/references/code-quality-criteria.md": "005c4407c9144f144a390ca218d508de39d35e799febc40c22353a309131b98b"
   }
 }

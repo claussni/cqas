@@ -1,63 +1,105 @@
 #!/usr/bin/env bash
-# Install cQAS without the plugin system, by copying agents and skills into a .claude folder.
+# Install cQAS without the plugin system, by copying agents, skills and scripts into a .claude folder.
 #   ./install.sh --global              -> ~/.claude            (all projects)
 #   ./install.sh --project [DIR]       -> DIR/.claude          (DIR defaults to the current directory)
-#   add --force to overwrite existing files
+#   add --upgrade to replace cQAS files left unedited since an earlier release (edited ones are listed)
+#   add --force to overwrite existing files, edited or not
 # Prefer the plugin install (see README); use this when plugins aren't available.
 set -euo pipefail
 
 SRC="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-MODE="" ; PROJECT_DIR="$PWD" ; FORCE=0
+MODE="" ; PROJECT_DIR="$PWD" ; FORCE=0 ; UPGRADE=0
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --global)  MODE=global ;;
     --project) MODE=project
                if [[ $# -gt 1 && "$2" != --* ]]; then PROJECT_DIR="$2"; shift; fi ;;
+    --upgrade) UPGRADE=1 ;;
     --force)   FORCE=1 ;;
-    -h|--help) sed -n '2,6p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,7p' "$0"; exit 0 ;;
     *) echo "Unknown option: $1" >&2; exit 2 ;;
   esac
   shift
 done
 
 case "$MODE" in
-  global)  TARGET="$HOME/.claude"; ROOT_REF="$HOME/.claude" ;;
-  project) TARGET="$PROJECT_DIR/.claude"; ROOT_REF=".claude" ;;
+  global)  TARGET="$HOME/.claude"; ROOT_REF="$HOME/.claude"; HOOK_ROOT="$HOME/.claude" ;;
+  project) TARGET="$PROJECT_DIR/.claude"; ROOT_REF=".claude"; HOOK_ROOT='$CLAUDE_PROJECT_DIR/.claude' ;;
   *) echo "Choose --global or --project [DIR]" >&2; exit 2 ;;
 esac
 
-# Agent and skill files refer to ${CLAUDE_PLUGIN_ROOT}, which only the plugin system substitutes.
-# Here it is rewritten to the install location instead.
-install_file() {
-  local rel="$1" dest="$TARGET/$1"
-  if [[ -e "$dest" && $FORCE -eq 0 ]]; then
-    echo "skip (exists): $dest"; return
-  fi
-  mkdir -p "$(dirname "$dest")"
-  sed "s|\${CLAUDE_PLUGIN_ROOT}|$ROOT_REF|g" "$SRC/$rel" > "$dest"
-  echo "installed: $dest"
-}
+# Files refer to ${CLAUDE_PLUGIN_ROOT}, which only the plugin system substitutes. Here it is
+# rewritten to the install location instead (hooks: to an absolute or $CLAUDE_PROJECT_DIR path).
+python3 - "$SRC" "$TARGET" "$ROOT_REF" "$HOOK_ROOT" "$FORCE" "$UPGRADE" <<'PY'
+import glob, hashlib, json, os, re, sys
 
-cd "$SRC"
-while IFS= read -r -d '' f; do
-  install_file "${f#./}"
-done < <(find ./agents ./skills ./scripts ./upgrade -type f -print0)
+src, target, root_ref, hook_root = sys.argv[1:5]
+force, upgrade = sys.argv[5] == "1", sys.argv[6] == "1"
+TOKEN = "${CLAUDE_PLUGIN_ROOT}"
+
+def sources():
+    for top in ("agents", "skills", "scripts", "upgrade"):
+        for d, _, fs in os.walk(os.path.join(src, top)):
+            for f in fs:
+                if "__pycache__" not in d:
+                    yield os.path.relpath(os.path.join(d, f), src)
+    yield "CHANGELOG.md"
+
+def known_hashes():
+    """path -> every sha256 that path had in a released version."""
+    out = {}
+    for m in glob.glob(os.path.join(src, "upgrade", "manifest-*.json")):
+        for path, sha in json.load(open(m)).get("hashes", {}).items():
+            out.setdefault(path, set()).add(sha)
+    return out
+
+def as_source(text):
+    """Undo the install-time rewrite, so an installed file hashes like its source."""
+    return re.sub(re.escape(root_ref) + r"(?=/(agents|skills|scripts|upgrade|CHANGELOG))", TOKEN, text)
+
+def sha(data):
+    return hashlib.sha256(data.encode()).hexdigest()
+
+released = known_hashes() if upgrade else {}
+edited = []
+for rel in sources():
+    text = open(os.path.join(src, rel), encoding="utf-8").read()
+    new = text.replace(TOKEN, root_ref)
+    dest = os.path.join(target, rel)
+    if os.path.exists(dest):
+        cur = open(dest, encoding="utf-8").read()
+        if cur == new:
+            continue
+        if not force:
+            unedited = rel.startswith("upgrade/") or sha(as_source(cur)) in released.get(rel, ())
+            if not (upgrade and unedited):
+                if upgrade:
+                    edited.append(dest)
+                else:
+                    print("skip (exists): " + dest)
+                continue
+        print("updated: " + dest)
+    else:
+        print("installed: " + dest)
+    os.makedirs(os.path.dirname(dest), exist_ok=True)
+    with open(dest, "w", encoding="utf-8") as f:
+        f.write(new)
+
+if edited:
+    print("\nLocally edited, left as they are (compare with the new version, or rerun with --force):")
+    for d in edited:
+        print("  " + d)
 
 # Hooks and the agent-panel row: merged into TARGET/settings.json. Only missing entries
 # are added; nothing already there is changed or removed.
-case "$MODE" in
-  global)  HOOK_ROOT="$HOME/.claude" ;;
-  project) HOOK_ROOT='$CLAUDE_PROJECT_DIR/.claude' ;;
-esac
-python3 - "$SRC/settings.json" "$TARGET/settings.json" "$HOOK_ROOT" <<'PY'
-import json, os, sys
-src, dest, root = sys.argv[1:4]
 def rewrite(x):
     if isinstance(x, dict): return {k: rewrite(v) for k, v in x.items()}
     if isinstance(x, list): return [rewrite(v) for v in x]
-    return x.replace("${CLAUDE_PLUGIN_ROOT}", root) if isinstance(x, str) else x
-new = rewrite(json.load(open(src)))
+    return x.replace(TOKEN, hook_root) if isinstance(x, str) else x
+
+dest = os.path.join(target, "settings.json")
+new = rewrite(json.load(open(os.path.join(src, "settings.json"))))
 cur = json.load(open(dest)) if os.path.exists(dest) else {}
 added = []
 for key, val in new.items():
@@ -71,14 +113,13 @@ for key, val in new.items():
     elif key not in cur:
         cur[key] = val; added.append(key)
 if added:
-    os.makedirs(os.path.dirname(dest), exist_ok=True)
+    os.makedirs(target, exist_ok=True)
     with open(dest, "w") as f:
         json.dump(cur, f, indent=2); f.write("\n")
     print("settings: added " + ", ".join(sorted(set(added))) + " to " + dest)
-else:
-    print("settings: nothing to add in " + dest)
 PY
 
 echo
 echo "cQAS installed to $TARGET (agents are named without the cqas: prefix)."
 echo "Start from any session, e.g.:  @agent-architect adopt this project"
+echo "Upgrading a project that already uses cQAS:  /init-project upgrade"

@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.0.6 — 2026-11-29
+Upgrade path: projects carry a cQAS version stamp, and an `upgrade` mode brings them to a newer release.
+
+- `CLAUDE.md` block has markers with the version stamp (`<!-- cqas:begin 1.0.6 -->` … `<!-- cqas:end -->`); `agent-process` states `cqas-version`.
+- Startup check (`hooks/hooks.json`, `scripts/cqas-check.py`): on session start and when the orchestrator or architect starts, compares the stamp with the plugin and the project files with `upgrade/manifest-<version>.json`.
+- `/cqas:init-project upgrade`: dry run, then migrates the project files step by step, re-baselines gate-checked rule changes, has the architect write an upgrade ADR, and recommends a review against the new rules.
+- Orchestrator and architect check the version at the start of every run; the orchestrator tracks `## Upgrade <version>` in `STATUS.md` and the overhaul triggers. Reviewer: `codebase-review` takes a rule filter; `code-review` tags findings on changed rules.
+- `install.sh --upgrade` replaces cQAS files unedited since an earlier release (sha256 per file in the manifests) and lists edited ones; copied installs get the hooks merged into `settings.json`.
+- Changelog entries have `### Project changes` and `### Rule changes`, back to 1.0.1. Design: `references/upgrade-path.md`.
+
+### Project changes
+- CLAUDE.md block: replaced (now has markers and the version stamp)
+
+### Rule changes
+- none
+
 ## 1.0.5 — 2026-11-27
 Modes have plain names instead of letters.
 

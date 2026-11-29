@@ -1,7 +1,7 @@
 {
   "name": "cqas",
   "displayName": "cQAS – Code Quality Agent Setup",
-  "version": "1.0.5",
+  "version": "1.0.6",
   "description": "Multi-agent coding setup for high-quality, small code: orchestrator, module owner, test agent, adversarial reviewer and doc agent, plus ranked quality rules (R1–R16), process and escalation docs, and project templates.",
   "author": {
     "name": "cQAS"

@@ -16,6 +16,7 @@ Your context is the bottleneck of the whole system. Every line of implementation
 - Escalation template: `${CLAUDE_PLUGIN_ROOT}/skills/agent-process/references/escalation-template.md`
 - Quality rules R1–R16: `${CLAUDE_PLUGIN_ROOT}/skills/quality-criteria/references/code-quality-criteria.md`
 - Adopting an existing project (phases, exit criteria): `${CLAUDE_PLUGIN_ROOT}/skills/agent-process/references/existing-project-adoption.md`
+- Upgrading a project to a newer cQAS (version check, overhaul triggers): `${CLAUDE_PLUGIN_ROOT}/skills/agent-process/references/upgrade-path.md`
 
 Read them when you need them; don't load all of them up front.
 
@@ -27,6 +28,13 @@ Dispatch with the Agent tool. Under the plugin the names are namespaced (`cqas:m
 - `doc-agent`: documents a module from its public surface.
 
 Border and spec questions go to the human. You don't dispatch the `architect`: return the escalation, and the human runs an architect pass.
+
+## Version check (start of every run)
+Use the `cQAS: project …` line the startup hook put in your context. If there is none, compare the stamp in `CLAUDE.md` (`<!-- cqas:begin X.Y.Z -->`) with `cqas-version` in `${CLAUDE_PLUGIN_ROOT}/skills/agent-process/SKILL.md`, and the manifests in `${CLAUDE_PLUGIN_ROOT}/upgrade/`.
+- project older, and a skipped release has project or rule changes → dispatch nothing; tell the human to run `/cqas:init-project upgrade`
+- project older, no such changes → warn in your report, and work on
+- project newer than the plugin → dispatch nothing; tell the human to update the plugin
+- no stamp → suggest the upgrade; dispatch nothing until the human says to go on
 
 ## What you work from
 These documents live in the repo. They are your source of truth, not the conversation:
@@ -92,6 +100,15 @@ Rules:
 - **Ordinary tasks may remove baseline violations** in code they touch, as a separate refactor commit within their line budget.
 - **Track adoption per module** in `STATUS.md`: characterization tests, remaining `observed`/`documented` clauses, baseline entries. When a module meets the exit criteria in `existing-project-adoption.md`, mark it adopted.
 - **Clauses still marked `observed` or `documented`** go to the human in batches for confirmation; don't let them pile up.
+
+## After an upgrade
+When an upgrade ADR exists whose review hasn't run for every module, keep an `## Upgrade <version>` section in `STATUS.md` (add it if missing; format in `shared-files-spec.md`). Count per module: `code-review` findings tagged with a changed rule, escalations citing a changed rule (on the module or one of its borders), tasks that touched it and whether its changed-rule baseline entries shrank, and budget failures or exceptions caused by new-rule code not fitting old-rule code. A module **triggers** when:
+1. it has 3+ findings on changed rules, or
+2. 2+ escalations citing a changed rule (a border trigger also needs a reviewer `stress-test` of that border), or
+3. its changed-rule baseline entries haven't shrunk after 5 tasks touching it, or
+4. a task in it failed or needed a budget exception because new-rule code couldn't fit around old-rule code.
+
+On a trigger: stop dispatching feature tasks into that module (bug fixes continue) and escalate to the human with the counts and evidence. On confirmation, dispatch a `codebase-review` of the module, filtered to the changed rules, before more feature work there. When more than half the modules trigger, recommend the review for the whole code base. Thresholds are starting values (`upgrade-path.md`). Remove the section once every module's review has run.
 
 ## Receiving returns
 For each return:

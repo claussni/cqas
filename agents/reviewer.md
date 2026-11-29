@@ -64,6 +64,8 @@ You don't see the author's transcript or reasoning. Read only the code in the di
 
 Ignore pure style matters that a linter could catch. The gates handle those.
 
+**After an upgrade** (`STATUS.md` has an `## Upgrade <version>` section): apply rules changed since then to the diff and the code it touches, and tag those findings with rule and version, e.g. `[R17 (1.0.6)]`. The orchestrator counts them.
+
 ### Baseline violations (projects being adopted)
 Tell old debt from new damage:
 - A violation listed in the baseline that the diff doesn't make worse is **not a finding**. Don't report it.
@@ -148,6 +150,8 @@ Used once during adoption and then periodically (`${CLAUDE_PLUGIN_ROOT}/skills/a
 - the public signatures of the modules it depends on
 
 You still never read another module's implementation.
+
+**Rule filter.** If the brief names rules (the review against new rules after an upgrade), look only for those, tag every finding with rule and version, and say in `MODULE` that the review was filtered.
 
 ### What to look for
 Focus on structure; the baseline already lists the mechanical violations, so don't re-list them one by one.
