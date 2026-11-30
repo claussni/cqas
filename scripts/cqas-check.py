@@ -29,6 +29,7 @@ BEGIN = re.compile(r"<!--\s*cqas:begin(?:\s+(\d+\.\d+\.\d+))?\s*-->")
 END = re.compile(r"<!--\s*cqas:end\s*-->")
 HEADING = re.compile(r"(?m)^## cQAS\s*$")
 LETTERED = re.compile(r"(?im)^\s*(mode:\s*[ABC]\b|stop:\s*[AC][1-3]\b)|\bMode [ABC]\b")
+TEMPLATE = re.compile(r"(?m)^generated:\s*<date>")  # templates/docs/quality-baseline.md, unfilled
 UPGRADE_HINT = "run the upgrade ({}init-project upgrade)"
 
 
@@ -131,8 +132,13 @@ def adopting(project, layout):
 
 
 def missing(project, manifest, layout):
-    """Expected files, folders and sections that are missing, named in the project's layout."""
-    found = []
+    """Return (missing, pending), named in the project's layout.
+
+    missing: expected files, folders and sections that are absent (stop-level).
+    pending: adoption files (the quality baseline) that are absent or still the unfilled
+    template. The project's generator writes them before Phase 2, so they warn, not stop.
+    """
+    found, pending = [], []
     name = lambda rel: cqas_layout.to_project(rel, layout)  # noqa: E731
     for f in manifest.get("files", []):
         if not os.path.isfile(at(project, f, layout)):
@@ -149,12 +155,15 @@ def missing(project, manifest, layout):
     if adoption and adopting(project, layout):
         for f in adoption.get("files", []):
             stem = os.path.splitext(at(project, f, layout))[0]
-            if not glob.glob(glob.escape(stem) + ".*"):
-                found.append(name(f))
+            present = glob.glob(glob.escape(stem) + ".*")
+            if not present:
+                pending.append(f"{name(f)} not generated yet")
+            elif any(TEMPLATE.search(read(p) or "") for p in present):
+                pending.append(f"{name(f)} is the unfilled template")
         for f, heads in adoption.get("sections", {}).items():
             text = read(at(project, f, layout)) or ""
             found += [f"{name(f)} {h}" for h in heads if section(text, h) is None]
-    return found
+    return found, pending
 
 
 def check(project, root):
@@ -193,9 +202,12 @@ def check(project, root):
 
     manifest = known.get(project_v)
     stops += layout_problems
-    gaps = missing(project, manifest, layout) if manifest else []
+    gaps, pending = missing(project, manifest, layout) if manifest else ([], [])
     if gaps:
         stops.append("missing: " + ", ".join(gaps))
+    if pending:
+        warns.append("baseline pending: " + ", ".join(pending)
+                     + " — the gates' generator writes it before Phase 2")
     pass_body = open_pass(project, layout)
     if pass_body and LETTERED.search(pass_body):
         stops.append("open Architect pass uses lettered modes or stops — " + hint)

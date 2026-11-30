@@ -6,7 +6,7 @@ user-invocable: false
 
 # cQAS agent process
 
-cqas-version: 1.0.9
+cqas-version: 1.0.10
 
 ## In one screen
 - **Flow**: plan (human) → architect (human + architect agent: module cuts, contracts, ADRs) → code (module owners) → test and review (test agent, reviewer, doc agent, gates) → done.

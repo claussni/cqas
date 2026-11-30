@@ -238,7 +238,7 @@ Rules:
 ---
 
 ## Quality baseline (`docs/quality-baseline.*`, existing projects only)
-**Writer**: generator script, run once at adoption; afterwards it may only shrink, in the same commit as the fix. Growth needs an ADR. **Readers**: CI, orchestrator, reviewer.
+**Writer**: generator script, run once at adoption (before Phase 2); afterwards it may only shrink, in the same commit as the fix. Growth needs an ADR. **Readers**: CI, orchestrator, reviewer. Until it is generated, the startup check warns "baseline pending" (also for an unfilled copy of the template); `init-project` never creates it.
 **Purpose**: let the gates fail only on new or worsened violations, so an existing codebase can adopt the rules without failing everywhere at once.
 
 ```markdown

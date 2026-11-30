@@ -70,7 +70,7 @@ Unadopted modules can still be worked on, with the baseline gate and characteriz
 - **`shared-files-spec.md`**: contract format and markers, ADR format with `imported` status, quality-baseline format, adoption and backlog sections in `STATUS.md`, known violations in the layer map.
 - **`agent-context-boundaries.md`**: architect and survey agents added to the roles; survey agents named as the one read-only exception to interface-only reading.
 - **`agent-process-and-escalation.md`**: entry point for existing projects; file ownership for the baseline, characterization tests and survey agents.
-- **`init-project` skill**: in adopt mode also creates the quality-baseline, adoption and backlog templates.
+- **`init-project` skill**: in adopt mode also creates the adoption and backlog sections. The quality baseline is not copied from a template: the project's generator writes it before Phase 2, and the startup check warns "baseline pending" until it exists.
 
 ## Still open
 - Tooling for the baseline per gate (some linters support it natively, e.g. baseline files; others need a wrapper).

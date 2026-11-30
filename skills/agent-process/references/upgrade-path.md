@@ -52,7 +52,7 @@ A hook checks the version and the expected files whenever a session starts, so t
 
 ### Limits
 - Fast and read-only: file reads and string matches, no gates, no review, no network. It never writes or fixes anything; fixing is the upgrade's job.
-- Adoption files (`docs/quality-baseline.md`, the adoption section in `STATUS.md`) are checked only if the project is being adopted, i.e. an adoption ADR exists and not every module is adopted.
+- Adoption files (`docs/quality-baseline.md`, the adoption section in `STATUS.md`) are checked only if the project is being adopted, i.e. an adoption ADR exists and not every module is adopted. A missing or unfilled (template) baseline is a warning, "baseline pending", not a stop: the project's generator writes it before Phase 2, and no upgrade or init copies the template in its place.
 - A missing file on a fresh project before `init-project` has run is not a finding: no cQAS block means no check.
 
 ## Changelog format
@@ -76,7 +76,7 @@ Kinds of project change, and who carries them out:
 | kind | example | done by |
 |---|---|---|
 | replace cQAS block | new `CLAUDE.md` snippet | upgrade |
-| add missing file or section | `## Architect pass`, `docs/quality-baseline.md` | upgrade, from the template, without touching existing content |
+| add missing file or section | `## Architect pass`, `docs/helpers.md` | upgrade, from the template, without touching existing content (never the quality baseline: it is generated) |
 | rename term | lettered modes in an open architect pass (`Mode C`, `C2` → `adopt`, `adopt-2`) | upgrade, only in fields cQAS defines |
 | content change in an architect-owned file | `## Hides` in every contract | listed for an architect pass; the upgrade never writes contracts, ADRs, the layer map or the glossary |
 | content change in a human-owned file | requirements, acceptance criteria | listed for the human |

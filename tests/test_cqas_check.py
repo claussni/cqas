@@ -199,6 +199,38 @@ class CheckTest(unittest.TestCase):
         self.assertIn("docs/quality-baseline.md", r.stderr)
         self.assertIn("STATUS.md ## Backlog", r.stderr)
 
+    def adopting_project(self):
+        self.project_files()
+        write(self.project, "adr/0001-adoption.md", "# ADR 0001: adoption of the codebase\n")
+        write(self.project, "STATUS.md", "# Status\n\n## Adoption\n"
+              "| module | char. tests | clauses | baseline | state |\n|---|---|---|---|---|\n"
+              "| billing | yes | 0 / 0 | — | adopting |\n\n## Backlog\n")
+
+    def test_missing_baseline_while_adopting_warns(self):
+        self.adopting_project()
+        r = self.run_check()
+        self.assertEqual(r.returncode, 0, r.stderr)
+        out = json.loads(r.stdout)
+        self.assertIn("baseline pending: docs/quality-baseline.md not generated yet",
+                      out["systemMessage"])
+        self.assertIn("before Phase 2", out["hookSpecificOutput"]["additionalContext"])
+        self.assertEqual(self.run_check(event=None).returncode, 0)
+
+    def test_unfilled_baseline_template_warns(self):
+        self.adopting_project()
+        write(self.project, "docs/quality-baseline.md", text("skills/init-project/templates/docs/quality-baseline.md"))
+        r = self.run_check()
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("docs/quality-baseline.md is the unfilled template",
+                      json.loads(r.stdout)["systemMessage"])
+
+    def test_generated_baseline_is_complete(self):
+        self.adopting_project()
+        write(self.project, "docs/quality-baseline.json", '{"generated": "2026-11-30", "entries": []}\n')
+        r = self.run_check()
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("files complete", self.context(r))
+
     def test_moved_adr_folder(self):
         self.project_files()
         os.rename(os.path.join(self.project, "adr"), os.path.join(self.project, "docs/adr"))

@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.0.10 — 2026-11-30
+A project being adopted may run without a quality baseline until its generator exists.
+
+- Startup check: while a project is adopting, a missing `docs/quality-baseline.*`, or one that is still the unfilled template, is a warning ("baseline pending … the gates' generator writes it before Phase 2") instead of a stop. The orchestrator starts; missing adoption sections in `STATUS.md` still stop.
+- `init-project` no longer copies the baseline template, in adopt or upgrade mode: the baseline is generated, and an empty copy only stood in the generator's way (a generator that refuses to overwrite it, a table in the wrong format, a file that reads as "no known violations"). Upgrade mode proposes deleting an unfilled template it finds.
+- Orchestrator: while the baseline is pending, it plans the generator task and starts no Phase 2 work.
+
+### Project changes
+- none required
+- docs/quality-baseline.md: if it is the unfilled template (added by an earlier init or upgrade) and the project has no generated baseline yet, delete it (optional; the check warns until then)
+
+### Rule changes
+- none
+
 ## 1.0.9 — 2026-11-29
 Commands instead of agent mentions, configurable folders, and no more custom status line.
 

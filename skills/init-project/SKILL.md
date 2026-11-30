@@ -1,6 +1,6 @@
 ---
 name: init-project
-description: Set up a repository for the cQAS multi-agent workflow — a new project, or an existing codebase being adopted — or upgrade a cQAS project's files to the installed cQAS version. Creates STATUS.md, docs/architecture.md, docs/glossary.md, docs/helpers.md, docs/quality-appendix.md, contracts/ and adr/ from templates (plus a quality-baseline template and adoption/backlog sections for existing projects; folders can be mapped in .cqas/config.json) and adds a cQAS section to CLAUDE.md. Use when the user asks to set up, initialize, adopt or upgrade cQAS in a project.
+description: Set up a repository for the cQAS multi-agent workflow — a new project, or an existing codebase being adopted — or upgrade a cQAS project's files to the installed cQAS version. Creates STATUS.md, docs/architecture.md, docs/glossary.md, docs/helpers.md, docs/quality-appendix.md, contracts/ and adr/ from templates (plus adoption/backlog sections for existing projects; folders can be mapped in .cqas/config.json) and adds a cQAS section to CLAUDE.md. Use when the user asks to set up, initialize, adopt or upgrade cQAS in a project.
 disable-model-invocation: true
 ---
 
@@ -41,9 +41,9 @@ Both modes:
 - `templates/docs/learnings/_index.md` → `docs/learnings/_index.md`, and `templates/docs/learnings/_template.md` → `docs/learnings/_template.md`
 
 Adopt mode only:
-- `templates/docs/quality-baseline.md` → `docs/quality-baseline.md`
 - `STATUS.md` gets `templates/STATUS.adoption.md` inserted before `## Open issues`
 - `docs/architecture.md` keeps the "Known violations" section; in new mode, leave it out
+- No `docs/quality-baseline.md`: the project's generator writes it from the gates before Phase 2 (format in `shared-files-spec.md`). Until then the startup check warns "baseline pending"; an empty copy of the template would only stand in the generator's way
 
 Write each file once, in its final form. `STATUS.md`, `docs/architecture.md`, `docs/glossary.md`, `docs/learnings/` and the templates in `contracts/` and `adr/` are owned files: the ownership hook lets the main session create them when they are missing, but not change them afterwards.
 
@@ -101,11 +101,11 @@ Never touched: code, tests, characterization tests, and files owned by an agent 
 4. **Apply** after the yes:
    - write `.cqas/config.json` if the plan maps a folder (only if it doesn't exist; the user edits an existing one)
    - move the project's own lines out of the block, as confirmed in the dry run; then replace everything between the cQAS markers with `templates/CLAUDE.md.snippet` (a block without markers: replace from `## cQAS` to the next `## ` heading, and add the markers); keep everything outside the markers. Keep the **old** version in the begin marker (no stamp: the confirmed guess) until step 7, so an interrupted upgrade still shows as one
-   - add missing files from the templates (creating a missing template file is allowed; the hook denies changing an existing owned file)
+   - add missing files from the templates (creating a missing template file is allowed; the hook denies changing an existing owned file). Never add `docs/quality-baseline.md` from the template: while the project is adopting, the generator writes it ("baseline pending" is a warning, not a gap). If the project has the unfilled template, propose deleting it in the dry run
    - missing sections in `docs/architecture.md`, and lettered modes or stops in an open `## Architect pass` (`A`, `B`, `C` → `design`, `revise`, `adopt`; `A1` → `design-1`, `C2` → `adopt-2`): add them to the architect's brief in step 6
    - missing sections in `STATUS.md`: list them for the orchestrator, which adds them on its next run
    - offer the sandbox settings (step 3a) if the project doesn't have them
 5. **Re-baseline** for gate-checked rule changes: run the gates and add the new violations to `docs/quality-baseline.md`, tagged with rule and version (`R16 (1.0.6)`); create the file from the template if the project had finished adoption. Remove entries a relaxed rule no longer flags. No gate-checked rule changes → skip.
 6. **Architect pass.** Dispatch `cqas:architect` in `revise` mode with the upgrade report (versions from → to, rule changes, baseline entries added per rule and module, the edits to `docs/architecture.md` from step 4, items for the architect). It makes those edits, writes the upgrade ADR and plans any contract-format changes. If `## Architect pass` already holds an open pass (an adoption or design in progress), say so in the brief: the architect records the upgrade next to it and leaves the open pass as it is. Relay its questions to the user unchanged, as for any architect stop.
-7. **Stamp and check.** Write the plugin version into the begin marker. Run `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/cqas-check.py"` from the project root; it must report no findings. Commit all of it as one upgrade commit, separate from any code change.
+7. **Stamp and check.** Write the plugin version into the begin marker. Run `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/cqas-check.py"` from the project root; it must report no findings, except "baseline pending" while the project has no generated baseline yet. Commit all of it as one upgrade commit, separate from any code change.
 8. **Report**: files changed, baseline growth per rule, items left for the architect and the user. Always end by recommending the review against the new rules (Step 2 of `upgrade-path.md`) for rules marked `judgement`: one `/cqas:review codebase-review <module>` run per module, with the changed rules as filter. Give the cost as the number of modules (one fresh reviewer run each, about one module's code in context per run), and say it is recommended, not required, until an overhaul trigger fires.
