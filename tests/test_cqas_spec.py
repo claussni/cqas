@@ -128,9 +128,19 @@ class SpecTest(unittest.TestCase):
         self.run_spec()
         self.write("docs/spec/billing.md", BILLING.replace(
             "[SPEC-billing-2] Invoice lines keep the order's item order.\n", ""))
-        self.run_spec()
-        self.assertIn("  billing: 3\n", self.read("docs/spec-index.md"))
+        r = self.run_spec()
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("SPEC-billing-2 deleted without archiving", r.stderr)
         self.assertFinding("SPEC-billing-2 deleted without archiving")
+        self.write("docs/spec/archive/billing.md", "[SPEC-billing-2] Old.\nretired: 2026-11-30\n")
+        self.assertEqual(self.run_spec().returncode, 0)
+        self.assertIn("  billing: 3\n", self.read("docs/spec-index.md"))
+
+    def test_gaps_in_numbering_are_fine(self):
+        self.write("docs/spec/billing.md", "# Billing\n\n[SPEC-billing-8] Rule.\n")
+        self.write("tests/test_b.py", "# SPEC-billing-8\n")
+        self.run_spec()
+        self.assertEqual(self.check(), (0, []))
 
     def test_mapped_docs_folder(self):
         self.write(".cqas/config.json", json.dumps({"folders": {"docs": "documentation"}}))
@@ -193,11 +203,11 @@ class SpecTest(unittest.TestCase):
         self.assertFinding("docs/spec/_cross-cutting.md:3: SPEC-cross-cutting-1 has no test citing it")
 
     def test_tests_citing_unknown_or_retired_ids(self):
-        self.spec(tests=TESTS + "# SPEC-billing-3\ndef test_SPEC_orders_4_x(): pass\n")
+        self.spec(tests=TESTS + "# SPEC-billing-3\ndef test_SPEC_billing_4_x(): pass\n")
         self.write("docs/spec/archive/billing.md", "[SPEC-billing-3] Old rule.\n")
         self.run_spec()
         self.assertFinding("tests/test_billing.py:9: test cites retired ID SPEC-billing-3")
-        self.assertFinding("tests/test_billing.py:10: test cites unknown ID SPEC-orders-4")
+        self.assertFinding("tests/test_billing.py:10: test cites unknown ID SPEC-billing-4")
 
     def test_section_over_default_cap(self):
         self.spec()
@@ -211,6 +221,52 @@ class SpecTest(unittest.TestCase):
         self.run_spec()
         self.write("docs/spec-clauses.tsv", "id\tfile\tline\thash\ttests\n")
         self.assertFinding("docs/spec-clauses.tsv: out of date")
+
+    def test_html_comments_are_not_clauses(self):
+        template = os.path.join(REPO, "skills/init-project/templates/docs/spec/_cross-cutting.md")
+        with open(template, encoding="utf-8") as f:
+            text = f.read()
+        self.write("docs/spec/_cross-cutting.md",
+                   text + "\n[SPEC-cross-cutting-1] All amounts are in EUR.\n"
+                   "<!-- one-line note [SPEC-cross-cutting-9] -->\n")
+        self.write("tests/test_x.py", "# SPEC-cross-cutting-1\n")
+        self.run_spec()
+        self.assertEqual(self.check(), (0, []))
+        self.assertIn("  cross-cutting: 2\n", self.read("docs/spec-index.md"))
+
+    def test_citation_forms(self):
+        self.write("docs/spec/billing-2-api.md", "# API\n\n[SPEC-billing-2-api-3] Rule.\n")
+        self.spec(tests="def testSpecBilling1(): pass  # not a citation form\n"
+                        "void testSPEC_billing_1() {}\n"
+                        "def test_spec_billing_2_lower(): pass\n"
+                        "# SPEC-billing-2-api-3 and SPEC-cross-cutting-1\n"
+                        "# JSON_SPEC_v1_2, RFC_SPEC_section_3, https://x/SPEC-draft-2\n")
+        self.run_spec()
+        self.assertEqual(self.check(), (0, []))
+
+    def test_bom_unclosed_fence_and_subheadings(self):
+        self.write("docs/spec/billing.md", "\ufeff[SPEC-billing-1] Rule one.\n### Details\n"
+                   "more\n\n```\n[SPEC-billing-2] hidden\n")
+        self.write("tests/t_test.py", "# SPEC-billing-1\n")
+        self.run_spec()
+        before = self.run_spec("--hash", "SPEC-billing-1").stdout
+        self.write("docs/spec/billing.md", "[SPEC-billing-1] Rule one.\n")
+        self.assertEqual(before, self.run_spec("--hash", "SPEC-billing-1").stdout)
+        self.write("docs/spec/billing.md", "\ufeff[SPEC-billing-1] Rule one.\n\n```\nx\n")
+        self.assertFinding("docs/spec/billing.md: unclosed code fence")
+
+    def test_runs_from_a_subfolder_and_skips_the_plugin_checkout(self):
+        self.write("CLAUDE.md", "# P\n")
+        self.spec()
+        os.symlink(REPO, os.path.join(self.project, ".cqas-plugin"))
+        env = {k: v for k, v in os.environ.items() if k != "CLAUDE_PROJECT_DIR"}
+        sub = os.path.join(self.project, "tests")
+        r = subprocess.run([sys.executable, SCRIPT], env=env, cwd=sub,
+                           capture_output=True, text=True, timeout=20)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        r = subprocess.run([sys.executable, SCRIPT, "--check"], env=env, cwd=sub,
+                           capture_output=True, text=True, timeout=20)
+        self.assertEqual((r.returncode, r.stdout), (0, ""))
 
     def test_malformed_marker(self):
         self.spec()

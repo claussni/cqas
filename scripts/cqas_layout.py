@@ -58,7 +58,7 @@ def _read(project):
 
 def _glob_ok(value):
     return (isinstance(value, str) and value.strip() and not value.startswith("/")
-            and ".." not in value.replace("\\", "/").split("/"))
+            and "\\" not in value and ".." not in value.split("/"))
 
 
 def spec(project):
@@ -91,14 +91,14 @@ def spec(project):
 def load(project):
     """Return ({default: project folder} for folders that differ, [problems]).
 
-    Problems cover the whole file, the "spec" settings included."""
+    The "spec" settings are checked by spec(), not here: they never block a session."""
     data, problems = _read(project)
     if problems:
         return {}, problems
     folders = data.get("folders", {})
     if not isinstance(folders, dict):
         return {}, [f'{CONFIG}: "folders" must be an object']
-    out, problems = {}, spec(project)[1]
+    out, problems = {}, []
     for key, value in folders.items():
         if key not in FOLDERS:
             problems.append(f"{CONFIG}: unknown folder {key!r} (known: {', '.join(FOLDERS)})")

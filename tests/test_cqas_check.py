@@ -270,12 +270,19 @@ class CheckTest(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertIn("spec: 1 without tests", json.loads(r.stdout)["systemMessage"])
 
-    def test_invalid_spec_config_stops(self):
+    def test_invalid_spec_config_warns(self):
         self.project_files()
         write(self.project, ".cqas/config.json", json.dumps({"spec": {"cap": -1}}))
         r = self.run_check()
-        self.assertEqual(r.returncode, 2)
-        self.assertIn("spec.cap", r.stderr)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("spec.cap", json.loads(r.stdout)["systemMessage"])
+
+    def test_foreign_spec_folder_is_quiet(self):
+        self.project_files()
+        write(self.project, "docs/spec/openapi.yaml", "openapi: 3.0.0\n")
+        write(self.project, "docs/spec/notes.md", "# Notes\n\nNo clauses here.\n")
+        r = self.run_check()
+        self.assertEqual(self.context(r), "cQAS: project 1.0.6 = plugin 1.0.6, files complete")
 
     def test_moved_adr_folder(self):
         self.project_files()

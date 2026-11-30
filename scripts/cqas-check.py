@@ -218,6 +218,7 @@ def check(project, root):
     if pending:
         warns.append("baseline pending: " + ", ".join(pending)
                      + " — the gates' generator writes it before Phase 2")
+    warns += spec_problems(project)
     if not layout_problems:
         try:
             spec = _spec_module().summary(project)
@@ -232,6 +233,11 @@ def check(project, root):
     ok = f"cQAS: project {label} = plugin {plugin}, files complete"
     note = "; folders: " + cqas_layout.describe(layout) if layout else ""
     return stops, warns, ok, note
+
+
+def spec_problems(project):
+    """Invalid "spec" settings in .cqas/config.json: a warning, never a stop."""
+    return [] if cqas_layout.load(project)[1] else cqas_layout.spec(project)[1]
 
 
 def emit_json(event, context, message=None):

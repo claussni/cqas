@@ -45,7 +45,7 @@ Adopt mode only:
 - `docs/architecture.md` keeps the "Known violations" section; in new mode, leave it out
 - No `docs/quality-baseline.md`: the project's generator writes it from the gates before Phase 2 (format in `shared-files-spec.md`). Until then the startup check warns "baseline pending"; an empty copy of the template would only stand in the generator's way
 
-Specification (both modes, ask first): no spec files by default. Ask whether the project has a specification, or wants one, that agents should build against (`references/large-spec-handling.md`). On a yes, create `templates/docs/spec/_cross-cutting.md` → `docs/spec/_cross-cutting.md`; the architect brings an existing spec in, or adds clauses, in spec mode. On a no, create nothing.
+Specification (both modes, ask first): no spec files by default. Ask whether the project has a specification, or wants one, that agents should build against (`references/large-spec-handling.md` in the `agent-process` skill). On a yes, create `templates/docs/spec/_cross-cutting.md` → `docs/spec/_cross-cutting.md`; the architect brings an existing spec in, or adds clauses, in spec mode. On a no, create nothing.
 
 Write each file once, in its final form. `STATUS.md`, `docs/architecture.md`, `docs/glossary.md`, `docs/learnings/` and the templates in `contracts/` and `adr/` are owned files: the ownership hook lets the main session create them when they are missing, but not change them afterwards.
 

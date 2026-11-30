@@ -29,14 +29,16 @@ INDEX = "docs/spec-index.md"
 TABLE = "docs/spec-clauses.tsv"
 MODULE = r"[a-z0-9]+(?:-[a-z0-9]+)*"
 MARKER = re.compile(r"^\[SPEC-(" + MODULE + r")-([1-9][0-9]*)\]\s*(.*)$")
-LOOSE = re.compile(r"^\[SPEC[-_]")
-CITE = re.compile(r"(?<![A-Za-z0-9])SPEC[-_]([a-z0-9]+(?:[-_][a-z0-9]+)*?)[-_]([1-9][0-9]*)"
-                  r"(?![A-Za-z0-9])")
-HEADING = re.compile(r"^(#{1,2})\s+(.*?)\s*#*\s*$")
+LOOSE = re.compile(r"^\s*(?:[-*+]\s+)?\[\s*spec[-_ ]", re.I)
+CITE = re.compile(r"(?<![A-Z0-9])(?:SPEC|[Ss]pec)((?:[-_][A-Za-z0-9]+)+)")
+HEADING = re.compile(r"^(#{1,6})\s+(.*?)\s*#*\s*$")
 FENCE = re.compile(r"^\s*(```|~~~)")
 NEXT_ID = re.compile(r"^  (" + MODULE + r"):\s*([0-9]+)\s*$")
 SKIP_DIRS = {".git", ".hg", ".svn", ".claude", ".cqas", "node_modules", ".venv", "venv",
-             "__pycache__", "build", "dist", "target", ".tox", ".mypy_cache", ".pytest_cache"}
+             "__pycache__", "build", "dist", "target", ".tox", ".mypy_cache", ".pytest_cache",
+             "vendor", "coverage", ".gradle", ".next"}
+PLUGIN_ROOT = os.path.realpath(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+PROJECT_MARKS = (".git", ".cqas", "CLAUDE.md")
 
 
 def clause_id(module, n):
@@ -49,10 +51,25 @@ def norm_hash(text):
 
 def read(path):
     try:
-        with open(path, encoding="utf-8") as f:
+        with open(path, encoding="utf-8-sig") as f:
             return f.read()
     except (OSError, UnicodeDecodeError):
         return None
+
+
+def find_project():
+    """CLAUDE_PROJECT_DIR, else the nearest folder up from here with .git, .cqas or CLAUDE.md."""
+    env = os.environ.get("CLAUDE_PROJECT_DIR")
+    if env:
+        return env
+    d = os.getcwd()
+    while True:
+        if any(os.path.exists(os.path.join(d, m)) for m in PROJECT_MARKS):
+            return d
+        parent = os.path.dirname(d)
+        if parent == d:
+            return os.getcwd()
+        d = parent
 
 
 def module_of(path):
@@ -62,16 +79,29 @@ def module_of(path):
 
 def parse(path, rel):
     """(sections, clauses, malformed) of one spec file. rel: project-relative path."""
-    lines = (read(path) or "").splitlines()
+    text = read(path)
     sections, clauses, malformed = [], [], []
+    if text is None:
+        return sections, clauses, [f"{rel}: not readable as UTF-8"]
+    lines = text.splitlines()
     sec = clause = None
-    fenced = False
+    fenced = commented = False
     for i, line in enumerate(lines, 1):
+        if commented or (not fenced and line.lstrip().startswith("<!--")):
+            # HTML comments (e.g. the template's example clause) are neither clauses nor intro
+            commented = "-->" not in line[line.find("<!--") + 4 if not commented else 0:]
+            clause = None
+            continue
         if FENCE.match(line):
             fenced = not fenced
             clause = None
             continue
         h = None if fenced else HEADING.match(line)
+        if h and len(h.group(1)) > 2:  # a subheading ends a clause, not the section
+            clause = None
+            if sec is not None and not sec["ids"]:
+                sec["intro"].append(line)
+            continue
         if h:
             sec = {"title": h.group(2), "file": rel, "start": i, "ids": [], "intro": []}
             sections.append(sec)
@@ -96,6 +126,9 @@ def parse(path, rel):
             clause["text"].append(line)
         elif sec is not None and not sec["ids"]:
             sec["intro"].append(line)
+    if fenced or commented:
+        malformed.append(f"{rel}: unclosed {'code fence' if fenced else 'HTML comment'}; "
+                         "everything after it is ignored")
     for k, s in enumerate(sections):
         end = sections[k + 1]["start"] - 1 if k + 1 < len(sections) else len(lines)
         while end > s["start"] and not lines[end - 1].strip():
@@ -131,8 +164,8 @@ class Spec:
     def __init__(self, project):
         self.project = project
         self.layout, problems = cqas_layout.load(project)
-        self.settings, _ = cqas_layout.spec(project)
-        self.problems = problems
+        self.settings, spec_problems = cqas_layout.spec(project)
+        self.problems = problems + spec_problems
         rel = lambda p: cqas_layout.to_project(p, self.layout)  # noqa: E731
         self.spec_rel, self.index_rel, self.table_rel = rel(SPEC_DIR), rel(INDEX), rel(TABLE)
         self.spec_dir = os.path.join(project, self.spec_rel)
@@ -163,6 +196,7 @@ class Spec:
         self.live_ids = {c["id"] for c in self.clauses}
         self.archived_ids = {c["id"] for c in self.archived}
         self.old_next = self._old_next_ids()
+        self.old_ids = self._old_table_ids()
         self.citations = self._citations()
         return self
 
@@ -177,6 +211,14 @@ class Spec:
                 out[m.group(1)] = int(m.group(2))
         return out
 
+    def _old_table_ids(self):
+        """IDs listed in the checked-in clause table: the live IDs at the last generation."""
+        text = read(os.path.join(self.project, self.table_rel)) or ""
+        return {row.split("\t", 1)[0] for row in text.splitlines()[1:] if row.strip()}
+
+    def known_modules(self):
+        return set(self.old_next or {}) | {c["module"] for c in self.clauses + self.archived}
+
     def next_ids(self):
         out = dict(self.old_next or {})
         for c in self.clauses + self.archived:
@@ -190,7 +232,8 @@ class Spec:
             rel_d = os.path.relpath(d, self.project).replace(os.sep, "/")
             rel_d = "" if rel_d == "." else rel_d + "/"
             dirs[:] = sorted(x for x in dirs
-                             if x not in SKIP_DIRS and rel_d + x not in skip)
+                             if x not in SKIP_DIRS and rel_d + x not in skip
+                             and os.path.realpath(os.path.join(d, x)) != PLUGIN_ROOT)
             for f in sorted(files):
                 rel = rel_d + f
                 if rel not in skip and any(p.match(rel) for p in pats):
@@ -198,7 +241,7 @@ class Spec:
 
     def _citations(self):
         """{clause id: [(test path, line)]} for every ID a test file cites."""
-        out = {}
+        out, modules = {}, self.known_modules()
         for rel in self._test_files():
             try:
                 with open(os.path.join(self.project, rel), encoding="utf-8",
@@ -208,8 +251,9 @@ class Spec:
                 continue
             for i, line in enumerate(lines, 1):
                 for m in CITE.finditer(line):
-                    cid = clause_id(m.group(1).replace("_", "-"), int(m.group(2)))
-                    out.setdefault(cid, []).append((rel, i))
+                    cid = cite(m.group(1), modules)
+                    if cid:
+                        out.setdefault(cid, []).append((rel, i))
         return out
 
     # generated files -------------------------------------------------------------
@@ -274,13 +318,10 @@ class Spec:
                     out.append(("at or above next-id",
                                 f"{c['file']}:{c['line']}: {c['id']} is at or above next-id "
                                 f"{limit} for {c['module']} (regenerate the index)"))
-            known = self.live_ids | self.archived_ids
-            for module, limit in sorted(self.old_next.items()):
-                gone = [clause_id(module, n) for n in range(1, limit)
-                        if clause_id(module, n) not in known]
-                if gone:
-                    out.append(("deleted", f"{self.spec_rel}: {', '.join(gone)} deleted without "
-                                           "archiving (IDs are never reused)"))
+        gone = sorted(self.old_ids - self.live_ids - self.archived_ids)
+        if gone:
+            out.append(("deleted", f"{self.spec_rel}: {', '.join(gone)} deleted without "
+                                   "archiving (IDs are never reused)"))
         for c in sorted(self.clauses, key=lambda c: (c["file"], c["line"])):
             if c["id"] not in self.citations:
                 out.append(("without tests", f"{c['file']}:{c['line']}: {c['id']} has no test "
@@ -304,6 +345,18 @@ class Spec:
                 state = "missing" if cur is None else "out of date"
                 out.append(("generated files", f"{rel}: {state} (run cqas-spec.py)"))
         return out
+
+
+def cite(tail, modules):
+    """Clause ID a citation names (`-billing-12`, `_order_lines_3`, case-insensitive), or None.
+    Only known modules count, so SPEC_v1_2 or a URL's SPEC-draft-2 is no citation; the longest
+    known module wins (SPEC-billing-2-api-3 is module billing-2-api)."""
+    parts = re.split(r"[-_]", tail.lower())[1:]
+    for k in range(len(parts) - 1, 0, -1):
+        module, n = "-".join(parts[:k]), parts[k]
+        if module in modules and re.fullmatch(r"[1-9][0-9]*", n):
+            return clause_id(module, int(n))
+    return None
 
 
 def cell(text):
@@ -339,7 +392,10 @@ def summary(project):
     spec = Spec(project)
     if spec.problems or not spec.exists():
         return None
-    found = spec.load().findings()
+    spec.load()
+    if not (spec.clauses or spec.archived or spec.malformed or spec.old_next is not None):
+        return None  # a docs/spec/ folder that isn't a cQAS spec (yet): nothing to say
+    found = spec.findings()
     if not found:
         return None
     counts = {}
@@ -349,8 +405,12 @@ def summary(project):
 
 
 def main(argv):
-    project = os.environ.get("CLAUDE_PROJECT_DIR") or os.getcwd()
-    spec = Spec(project)
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(errors="backslashreplace")
+        except AttributeError:
+            pass
+    spec = Spec(find_project())
     if not spec.exists():
         return 0
     if spec.problems:
@@ -376,6 +436,12 @@ def main(argv):
     if argv:
         print(__doc__.strip().split("\n\n")[1], file=sys.stderr)
         return 2
+    gone = sorted(spec.old_ids - spec.live_ids - spec.archived_ids)
+    if gone:
+        print(f"cqas-spec: {', '.join(gone)} deleted without archiving; move them to "
+              f"{spec.spec_rel}/archive/ first (IDs are never reused). Nothing written.",
+              file=sys.stderr)
+        return 1
     changed = spec.generate()
     print(f"cqas-spec: {len(spec.clauses)} clauses; "
           + (f"wrote {', '.join(changed)}" if changed else "generated files up to date"))

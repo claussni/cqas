@@ -7,7 +7,7 @@
     "adr/**": "architect",
     "STATUS.md": "orchestrator",
     "docs/learnings/**": "learner",
-    "docs/spec/**": "architect",
+    "docs/spec/**.md": "architect",
     ".claude/**": null,
     ".cqas/ownership.json": null,
     ".cqas/config.json": null

@@ -205,6 +205,10 @@ class OwnershipTest(unittest.TestCase):
             self.assertDenied(self.hook("Edit", agent, file_path="docs/spec/billing.md"), "architect")
         self.assertDenied(self.hook("Edit", None, file_path="docs/spec/billing.md"), "main session")
 
+    def test_non_markdown_in_spec_folder_unowned(self):
+        self.write("docs/spec/openapi.yaml", "x")
+        self.assertIsNone(self.hook("Edit", "cqas:module-owner", file_path="docs/spec/openapi.yaml"))
+
     def test_main_session_creates_cross_cutting_spec_once(self):
         self.assertIsNone(self.hook("Write", None, file_path="docs/spec/_cross-cutting.md"))
         self.assertDenied(self.hook("Write", None, file_path="docs/spec/billing.md"))
