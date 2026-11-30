@@ -1,5 +1,5 @@
 {
-  "description": "cQAS file ownership: glob (relative to the project root) -> the one agent type that may write it with Edit/Write/NotebookEdit. null = nobody (the human edits it by hand). Source: agent-process-and-escalation.md, File ownership. A project may ADD entries in .cqas/ownership.json; it cannot remove or loosen these.",
+  "description": "cQAS file ownership: glob (relative to the project root) -> the one agent type that may write it with Edit/Write/NotebookEdit. null = nobody (the human edits it by hand). Generated files (docs/helpers.md, docs/spec-index.md, docs/spec-clauses.tsv) stay unowned. Source: agent-process-and-escalation.md, File ownership. A project may ADD entries in .cqas/ownership.json; it cannot remove or loosen these.",
   "paths": {
     "docs/architecture.md": "architect",
     "docs/glossary.md": "architect",
@@ -7,6 +7,7 @@
     "adr/**": "architect",
     "STATUS.md": "orchestrator",
     "docs/learnings/**": "learner",
+    "docs/spec/**": "architect",
     ".claude/**": null,
     ".cqas/ownership.json": null,
     ".cqas/config.json": null
@@ -20,6 +21,7 @@
     "adr/0000-template.md",
     "docs/learnings/_index.md",
     "docs/learnings/_template.md",
+    "docs/spec/_cross-cutting.md",
     ".cqas/config.json"
   ],
   "spawn": [

@@ -1,10 +1,16 @@
 {
   "name": "cqas",
   "displayName": "cQAS – Code Quality Agent Setup",
-  "version": "1.0.10",
-  "description": "Multi-agent coding setup for high-quality, small code: orchestrator, module owner, test agent, adversarial reviewer, doc agent and learner, plus ranked quality rules (R1–R16), process and escalation docs, and project templates.",
+  "version": "1.0.11",
+  "description": "Multi-agent coding setup for high-quality, small code: orchestrator, module owner, test agent, adversarial reviewer, doc agent and learner, an architect with design, revise, adopt and spec modes, plus ranked quality rules (R1–R16), large-spec handling (clause IDs, generated index, spec check), process and escalation docs, and project templates.",
   "author": {
     "name": "cQAS"
   },
-  "keywords": ["code-quality", "multi-agent", "review", "testing", "architecture"]
+  "keywords": [
+    "code-quality",
+    "multi-agent",
+    "review",
+    "testing",
+    "architecture"
+  ]
 }

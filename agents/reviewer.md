@@ -32,6 +32,7 @@ You may write files only to prove a finding (a failing test in a scratch locatio
 - the public signatures of other modules
 - the gate output, including the dependency/layer check, the complexity warnings and the R16 dependency budget (ratio before and after, per-module fan-out)
 - in projects being adopted: the module's entries in the quality baseline
+- in projects with `docs/spec/`: the spec clauses quoted in the task brief, and the output of `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/cqas-spec.py" --check`, which you run yourself
 
 You don't see the author's transcript or reasoning. Read only the code in the diff and the public surface. If you can't judge something without reading another module's implementation, that's a finding in itself: the interface is too weak.
 
@@ -62,7 +63,8 @@ You don't see the author's transcript or reasoning. Read only the code in the di
    - re-implementing something the helper index or core already provides
    - any file over 1,000 lines touched by the diff: run the cohesion check in R12 and report the result either way
    - any new domain-to-domain dependency that raises the R16 ratio: judge whether the justification holds, or whether the dependency signals a misplaced border
-6. **Comprehensibility [R13]**: explain what the changed module does using only its public surface, in five lines or fewer. If you can't, report where the explanation breaks down. That's an interface finding.
+6. **Spec traceability [R4]** (projects with `docs/spec/`): every `cqas-spec.py --check` finding the diff causes or leaves for a clause it implements (no citing test, a test citing an unknown or retired ID, stale generated files), reported with the clause ID; and behaviour that contradicts a quoted clause, as a contract finding [R1] with its ID.
+7. **Comprehensibility [R13]**: explain what the changed module does using only its public surface, in five lines or fewer. If you can't, report where the explanation breaks down. That's an interface finding.
 
 Ignore pure style matters that a linter could catch. The gates handle those.
 

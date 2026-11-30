@@ -4,10 +4,11 @@ cQAS docs, templates, manifests and the ownership map use the default layout:
 adr/, contracts/ and docs/. A project may keep any of them elsewhere, declared in
 .cqas/config.json (written by the human; no agent may change it):
 
-    {"folders": {"adr": "docs/adr"}}
+    {"folders": {"adr": "docs/adr"}, "spec": {"tests": ["tests/**"], "cap": 150}}
 
-to_project() maps a default-layout path to the project's path. Used by
-cqas-check.py and cqas-ownership.py. Standard library only.
+to_project() maps a default-layout path to the project's path; spec() returns the
+settings cqas-spec.py uses. Used by cqas-check.py, cqas-ownership.py and cqas-spec.py.
+Standard library only.
 """
 import json
 import os
@@ -16,6 +17,11 @@ import posixpath
 CONFIG = ".cqas/config.json"
 FOLDERS = ("adr", "contracts", "docs")
 RESERVED = (".claude", ".cqas", ".git")
+SPEC_DEFAULTS = {
+    "cap": 150,
+    "tests": ["tests/**", "test/**", "spec/**", "**/__tests__/**", "**/test_*.*",
+              "**/*_test.*", "**/*.test.*", "**/*.spec.*", "**/*Test.*", "**/*Tests.*"],
+}
 
 
 def _clean(value):
@@ -35,8 +41,8 @@ def _clean(value):
     return p
 
 
-def load(project):
-    """Return ({default: project folder} for folders that differ, [problems])."""
+def _read(project):
+    """(config dict, [problems]); {} when the file is absent."""
     path = os.path.join(project, CONFIG)
     if not os.path.exists(path):
         return {}, []
@@ -45,10 +51,54 @@ def load(project):
             data = json.load(f)
     except (OSError, ValueError, UnicodeDecodeError):
         return {}, [f"{CONFIG} is not valid JSON"]
-    folders = data.get("folders", {}) if isinstance(data, dict) else None
+    if not isinstance(data, dict):
+        return {}, [f"{CONFIG} must be a JSON object"]
+    return data, []
+
+
+def _glob_ok(value):
+    return (isinstance(value, str) and value.strip() and not value.startswith("/")
+            and ".." not in value.replace("\\", "/").split("/"))
+
+
+def spec(project):
+    """Return ({"cap": int, "tests": [globs]}, [problems]) for cqas-spec.py."""
+    data, problems = _read(project)
+    out = dict(SPEC_DEFAULTS)
+    if problems or "spec" not in data:
+        return out, problems
+    cfg = data["spec"]
+    if not isinstance(cfg, dict):
+        return out, [f'{CONFIG}: "spec" must be an object']
+    for key, value in cfg.items():
+        if key == "cap":
+            if isinstance(value, bool) or not isinstance(value, int) or value < 1:
+                problems.append(f'{CONFIG}: "spec.cap" must be a positive integer')
+            else:
+                out["cap"] = value
+        elif key == "tests":
+            if (not isinstance(value, list) or not value
+                    or not all(_glob_ok(v) for v in value)):
+                problems.append(f'{CONFIG}: "spec.tests" must be a non-empty list of '
+                                "relative globs inside the project")
+            else:
+                out["tests"] = [v.strip() for v in value]
+        else:
+            problems.append(f"{CONFIG}: unknown spec key {key!r} (known: cap, tests)")
+    return out, problems
+
+
+def load(project):
+    """Return ({default: project folder} for folders that differ, [problems]).
+
+    Problems cover the whole file, the "spec" settings included."""
+    data, problems = _read(project)
+    if problems:
+        return {}, problems
+    folders = data.get("folders", {})
     if not isinstance(folders, dict):
         return {}, [f'{CONFIG}: "folders" must be an object']
-    out, problems = {}, []
+    out, problems = {}, spec(project)[1]
     for key, value in folders.items():
         if key not in FOLDERS:
             problems.append(f"{CONFIG}: unknown folder {key!r} (known: {', '.join(FOLDERS)})")

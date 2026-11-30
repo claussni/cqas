@@ -1,4 +1,4 @@
-<!-- cqas:begin 1.0.10 -->
+<!-- cqas:begin 1.0.11 -->
 ## cQAS
 
 This project uses the cQAS multi-agent setup.
@@ -7,10 +7,10 @@ This project uses the cQAS multi-agent setup.
 - Process and escalation: the `agent-process` skill.
 - Source of truth: `docs/architecture.md` (subsystem and layer map), `contracts/`, `adr/`, `docs/glossary.md`, `docs/helpers.md`, `STATUS.md`, and `docs/quality-baseline.md` while the project is being adopted.
 - Folders: cQAS names `adr/`, `contracts/` and `docs/` in its default layout. If `.cqas/config.json` maps one elsewhere (`"folders": {"adr": "docs/adr"}`), every cQAS path under it means the mapped folder.
-- Commands: `/cqas:architect` (`design`, `revise` after a border escalation, `adopt` an existing codebase, or answers to its questions), `/cqas:orchestrator` (implementation runs and adoption phases), `/cqas:review` (`code-review`, `stress-test`, `codebase-review`), `/cqas:learn` (teach the project a lesson), `/cqas:init-project` (set up or upgrade). Each dispatches the agent of the same name (`cqas:architect`, `cqas:orchestrator`, `cqas:reviewer`, `cqas:learner`).
+- Commands: `/cqas:architect` (`design`, `revise` after a border escalation, `adopt` an existing codebase, `spec` to bring in or change the specification, or answers to its questions), `/cqas:orchestrator` (implementation runs and adoption phases), `/cqas:review` (`code-review`, `stress-test`, `codebase-review`), `/cqas:learn` (teach the project a lesson), `/cqas:init-project` (set up or upgrade). Each dispatches the agent of the same name (`cqas:architect`, `cqas:orchestrator`, `cqas:reviewer`, `cqas:learner`).
 - The architect works in stops. When it returns a `FOR THE HUMAN` list, show the user the numbered items as written and wait for the answers. Then resume the same architect with them (SendMessage), or, if that's not possible, dispatch a fresh one with the answers and "continue from the Architect pass in docs/architecture.md". Never answer its questions yourself. The learner works the same way: relay its questions and its read-back unchanged, resume it with the user's answers, and never answer or confirm for the user.
-- Contracts, ADRs, the layer map and the glossary change only through an architect pass, never inside an ordinary task.
-- If a write to an owned file is denied (contracts, ADRs, `docs/architecture.md`, `docs/glossary.md`, `STATUS.md`, `docs/learnings/`, `.claude/`), don't work around it: ask the owning agent, or ask the user to edit it.
+- Contracts, ADRs, the layer map, the glossary and the specification (`docs/spec/`) change only through an architect pass, never inside an ordinary task. Nobody reads the spec whole: use `docs/spec-index.md` and quote clauses by ID.
+- If a write to an owned file is denied (contracts, ADRs, `docs/architecture.md`, `docs/glossary.md`, `docs/spec/`, `STATUS.md`, `docs/learnings/`, `.claude/`), don't work around it: ask the owning agent, or ask the user to edit it.
 - Optimize for the smallest resulting codebase, not the smallest diff. Refactor and behavior changes go in separate commits.
 - If a contract, border or requirement doesn't fit, escalate with the cQAS escalation template; don't work around it.
 <!-- cqas:end -->

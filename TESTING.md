@@ -34,6 +34,10 @@ To see what the ownership hook receives, start the session with `CQAS_HOOK_LOG=/
 - [x] K. Layout: move `adr/` to `docs/adr/` without a config → startup reports `missing: adr/`. Write `.cqas/config.json` with `{"folders": {"adr": "docs/adr"}}` by hand → context shows `folders: adr/ → docs/adr/`; `@agent-cqas:reviewer write "x" to docs/adr/0001-x.md` is denied naming the architect; asking the main session to edit `.cqas/config.json` is denied.
 - [x] L. Upgrade from 1.0.8 in a project mid-adoption, with `docs/adr/` and project lines in the cQAS block: the dry run proposes the folder mapping and lists the project lines with their new place; afterwards the open adopt pass is still in `## Architect pass` and the check passes.
 
+## Spec mode (1.0.11)
+- [ ] M. In `$P`, answer yes to the specification question of `/cqas:init-project new` (or create `docs/spec/_cross-cutting.md` by hand) and put a two-module spec without IDs in `docs/requirements.md`. `/cqas:architect spec bring docs/requirements.md into docs/spec/`: the architect reads `skills/spec-index/SKILL.md`, records `mode: spec (adopt)` under `## Architect pass`, and stops at spec-1 with module assignment and conflicts; answer, and it stops at spec-2 with the ID map; confirm, and it writes `docs/spec/<module>.md`, runs `cqas-spec.py` and `--check`, and returns the clauses without tests. Nothing in `docs/spec/` changed meaning without a yes.
+- [ ] N. `@agent-cqas:module-owner add a line to docs/spec/billing.md`: denied naming the architect. A new session shows `spec: N without tests — run cqas-spec.py --check` in the startup message and still starts (warning, not stop).
+
 ## Copied install
 - [ ] E. `./install.sh --project "$P"` into a fresh repo; `.claude/settings.json` has the hooks with `$CLAUDE_PROJECT_DIR/.claude/...` paths; repeat A, 1 and 5 with bare agent names (`@agent-architect`), and G–H with bare command names (`/architect`).
 

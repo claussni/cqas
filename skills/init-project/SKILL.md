@@ -1,6 +1,6 @@
 ---
 name: init-project
-description: Set up a repository for the cQAS multi-agent workflow — a new project, or an existing codebase being adopted — or upgrade a cQAS project's files to the installed cQAS version. Creates STATUS.md, docs/architecture.md, docs/glossary.md, docs/helpers.md, docs/quality-appendix.md, contracts/ and adr/ from templates (plus adoption/backlog sections for existing projects; folders can be mapped in .cqas/config.json) and adds a cQAS section to CLAUDE.md. Use when the user asks to set up, initialize, adopt or upgrade cQAS in a project.
+description: Set up a repository for the cQAS multi-agent workflow — a new project, or an existing codebase being adopted — or upgrade a cQAS project's files to the installed cQAS version. Creates STATUS.md, docs/architecture.md, docs/glossary.md, docs/helpers.md, docs/quality-appendix.md, contracts/ and adr/ from templates (docs/spec/ only if the user wants a specification; plus adoption/backlog sections for existing projects; folders can be mapped in .cqas/config.json) and adds a cQAS section to CLAUDE.md. Use when the user asks to set up, initialize, adopt or upgrade cQAS in a project.
 disable-model-invocation: true
 ---
 
@@ -45,6 +45,8 @@ Adopt mode only:
 - `docs/architecture.md` keeps the "Known violations" section; in new mode, leave it out
 - No `docs/quality-baseline.md`: the project's generator writes it from the gates before Phase 2 (format in `shared-files-spec.md`). Until then the startup check warns "baseline pending"; an empty copy of the template would only stand in the generator's way
 
+Specification (both modes, ask first): no spec files by default. Ask whether the project has a specification, or wants one, that agents should build against (`references/large-spec-handling.md`). On a yes, create `templates/docs/spec/_cross-cutting.md` → `docs/spec/_cross-cutting.md`; the architect brings an existing spec in, or adds clauses, in spec mode. On a no, create nothing.
+
 Write each file once, in its final form. `STATUS.md`, `docs/architecture.md`, `docs/glossary.md`, `docs/learnings/` and the templates in `contracts/` and `adr/` are owned files: the ownership hook lets the main session create them when they are missing, but not change them afterwards.
 
 ## 3. CLAUDE.md
@@ -61,7 +63,7 @@ Owned files (contracts, ADRs, the subsystem map, the glossary, `STATUS.md`, the 
     "allowUnsandboxedCommands": false,
     "failIfUnavailable": true,
     "filesystem": {
-      "denyWrite": ["./contracts/**", "./adr/**", "./docs/architecture.md", "./docs/glossary.md", "./STATUS.md", "./docs/learnings/**", "./.cqas/**"]
+      "denyWrite": ["./contracts/**", "./adr/**", "./docs/architecture.md", "./docs/glossary.md", "./STATUS.md", "./docs/learnings/**", "./docs/spec/**", "./.cqas/**"]
     }
   },
   "permissions": {
@@ -69,17 +71,25 @@ Owned files (contracts, ADRs, the subsystem map, the glossary, `STATUS.md`, the 
   }
 }
 ```
-With mapped folders, replace the default paths by the mapped ones (`./docs/adr/**`, and for a mapped `docs`, its `architecture.md`, `glossary.md` and `learnings/**`, also in the `ask` rules). Say that the two escape-hatch flags hold firmly only in managed settings (README, File ownership), and that `failIfUnavailable` stops Claude Code from starting where the sandbox can't run. The `ask` rule makes the user confirm every learning the learner writes. Skip this step if the user declines or the block is already there.
+With mapped folders, replace the default paths by the mapped ones (`./docs/adr/**`, and for a mapped `docs`, its `architecture.md`, `glossary.md`, `learnings/**` and `spec/**`, also in the `ask` rules). The generated `docs/spec-index.md` and `docs/spec-clauses.tsv` stay writable. Say that the two escape-hatch flags hold firmly only in managed settings (README, File ownership), and that `failIfUnavailable` stops Claude Code from starting where the sandbox can't run. The `ask` rule makes the user confirm every learning the learner writes. Skip this step if the user declines or the block is already there.
 
 ## 4. Fill in only what you can detect
 - The language and the test, lint and type-check commands in `docs/quality-appendix.md`.
 - In adopt mode: existing specs, ADRs, design docs and READMEs, listed in `STATUS.md` under Open issues as input for the document survey; whether a dependency-graph tool is available for the language. Find these before step 2, so `STATUS.md` is written once with them; if it already existed, tell the user instead.
+
+If the project has a specification (`docs/spec/`, or a yes in step 2), offer a CI step for the spec check, for the user to add:
+```yaml
+- name: cQAS spec check
+  run: python3 <plugin>/scripts/cqas-spec.py --check
+```
+`<plugin>` is where cQAS is installed in CI (a checkout of the cQAS repository, or `.claude` for a project install).
 
 Leave everything else as placeholders. Module cuts, contracts and the glossary come from the architect phase, and the baseline from a generator script run over the gates, never from guessing.
 
 ## 5. Tell the user what's next
 - **new**: run `/cqas:architect design this project`. It works in stops and returns questions for the user at each; answer with `/cqas:architect <answers>`. Afterwards, `/cqas:orchestrator` runs the implementation.
 - **adopt**: run `/cqas:architect adopt this project`. It works in stops and returns questions for the user at each; answer with `/cqas:architect <answers>`. Afterwards, `/cqas:orchestrator` runs Phases 1–3. Before Phase 2, set up a script that runs the gates and writes `docs/quality-baseline.md`.
+- with a specification: after the cut is confirmed, `/cqas:architect spec` brings it into `docs/spec/` (or adds the first clauses).
 
 ## Upgrade mode
 Brings an existing cQAS project to the installed version. The design is `references/upgrade-path.md` in the `agent-process` skill (Step 1); this is the procedure. It works in stops: nothing is written before the user says yes.
@@ -101,7 +111,7 @@ Never touched: code, tests, characterization tests, and files owned by an agent 
 4. **Apply** after the yes:
    - write `.cqas/config.json` if the plan maps a folder (only if it doesn't exist; the user edits an existing one)
    - move the project's own lines out of the block, as confirmed in the dry run; then replace everything between the cQAS markers with `templates/CLAUDE.md.snippet` (a block without markers: replace from `## cQAS` to the next `## ` heading, and add the markers); keep everything outside the markers. Keep the **old** version in the begin marker (no stamp: the confirmed guess) until step 7, so an interrupted upgrade still shows as one
-   - add missing files from the templates (creating a missing template file is allowed; the hook denies changing an existing owned file). Never add `docs/quality-baseline.md` from the template: while the project is adopting, the generator writes it ("baseline pending" is a warning, not a gap). If the project has the unfilled template, propose deleting it in the dry run
+   - add missing files from the templates (creating a missing template file is allowed; the hook denies changing an existing owned file). Never add `docs/spec/` or anything in it unasked: a specification is optional. Never add `docs/quality-baseline.md` from the template: while the project is adopting, the generator writes it ("baseline pending" is a warning, not a gap). If the project has the unfilled template, propose deleting it in the dry run
    - missing sections in `docs/architecture.md`, and lettered modes or stops in an open `## Architect pass` (`A`, `B`, `C` → `design`, `revise`, `adopt`; `A1` → `design-1`, `C2` → `adopt-2`): add them to the architect's brief in step 6
    - missing sections in `STATUS.md`: list them for the orchestrator, which adds them on its next run
    - offer the sandbox settings (step 3a) if the project doesn't have them

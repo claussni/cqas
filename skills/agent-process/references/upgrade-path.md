@@ -47,7 +47,7 @@ A hook checks the version and the expected files whenever a session starts, so t
      "changes": {"project": true, "rules": ["R17"]}
    }
    ```
-   `changes` is the machine-readable form of the changelog subsections; the script uses it to decide between "warn" and "agents stop".
+   `changes` is the machine-readable form of the changelog subsections; the script uses it to decide between "warn" and "agents stop". `optional` (from 1.0.11) lists files and dirs a project may have but need not, such as `docs/spec/`: the check never reports them missing, and an upgrade never adds them unasked. With `docs/spec/` present, the check adds the spec summary (`cqas-spec.py --check`) as a warning.
 4. **Open architect pass with old terms** (lettered modes or stops): reported as an upgrade item.
 
 ### Limits

@@ -4,7 +4,8 @@
 Run as a SessionStart or SubagentStart hook (hook JSON on stdin), or by hand
 (no stdin): python3 scripts/cqas-check.py [--context]
 
-Read-only, standard library only, no network. Never fixes anything; fixing is
+Read-only, standard library only, no network. If docs/spec/ exists, the spec check
+(cqas-spec.py --check) adds a one-line summary as a warning, never a stop. Never fixes anything; fixing is
 the job of `init-project upgrade` (skills/agent-process/references/upgrade-path.md).
 
 Output
@@ -17,6 +18,7 @@ Output
   by hand:       report on stdout, exit 1 on stop-level findings.
 """
 import glob
+import importlib.util
 import json
 import os
 import re
@@ -24,6 +26,14 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import cqas_layout  # noqa: E402
+
+
+def _spec_module():
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "cqas-spec.py")
+    loader = importlib.util.spec_from_file_location("cqas_spec", path)
+    module = importlib.util.module_from_spec(loader)
+    loader.loader.exec_module(module)
+    return module
 
 BEGIN = re.compile(r"<!--\s*cqas:begin(?:\s+(\d+\.\d+\.\d+))?\s*-->")
 END = re.compile(r"<!--\s*cqas:end\s*-->")
@@ -208,6 +218,13 @@ def check(project, root):
     if pending:
         warns.append("baseline pending: " + ", ".join(pending)
                      + " — the gates' generator writes it before Phase 2")
+    if not layout_problems:
+        try:
+            spec = _spec_module().summary(project)
+        except Exception as e:  # a broken spec check must never block a session
+            spec = f"spec: check failed ({type(e).__name__})"
+        if spec:
+            warns.append(spec + " — run cqas-spec.py --check")
     pass_body = open_pass(project, layout)
     if pass_body and LETTERED.search(pass_body):
         stops.append("open Architect pass uses lettered modes or stops — " + hint)

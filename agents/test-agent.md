@@ -24,7 +24,9 @@ Learnings: load only the topics your brief names (`docs/learnings/<topic>.md`), 
 ## What to test
 Derive every test from a sentence in the spec or contract. If you can't point to the line a test checks, don't write the test.
 
-In spec mode, cite only clauses marked `intended` (or unmarked, in a new project). In an existing project, never cite an `observed` or `conflict` clause as the spec for new behaviour; if the behaviour you need to test rests on one, escalate it as a `spec-gap`.
+**Spec clauses** (projects with `docs/spec/`): write tests only from the clauses quoted in your brief, never from `docs/spec/` itself, which you don't open. Every such test cites the clause ID in its name or a comment (`test_SPEC_billing_12_unpaid_order_rejected`, or `# SPEC-billing-12`); every quoted clause gets at least one test. Afterwards run `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/cqas-spec.py"` so the clause table lists your tests. A clause you can't test as written is a `spec-gap` escalation citing its ID.
+
+In spec mode, cite only contract clauses marked `intended` (or unmarked, in a new project). In an existing project, never cite an `observed` or `conflict` clause as the spec for new behaviour; if the behaviour you need to test rests on one, escalate it as a `spec-gap`.
 
 Cover, in this order:
 1. **Each acceptance criterion**: at least one test per criterion, named after it.
@@ -102,7 +104,7 @@ Hand back only this:
 ```
 MODE: spec | characterization
 DIFF: <test files added/changed>
-COVERAGE MAP: <each acceptance criterion / contract clause (with marker) → test name(s); mark any clause left untested and why; in characterization mode also each public entry point → test names>
+COVERAGE MAP: <each acceptance criterion / spec clause ID / contract clause (with marker) → test name(s); mark any clause left untested and why; in characterization mode also each public entry point → test names>
 RESULTS: <pass/fail per test; for failures, input, expected (with spec line), actual>
 MUTATION: <core only: score vs. threshold; surviving mutants judged irrelevant, with reason>
 FINDINGS: <suspected implementation bugs, unpinned or unlisted behaviour, nondeterminism; one line each, with the test>

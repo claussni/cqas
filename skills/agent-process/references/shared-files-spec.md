@@ -1,4 +1,4 @@
-# Shared files: CLAUDE.md block, STATUS.md, glossary, helper index, layer map, contracts, ADRs, quality baseline, topic learnings
+# Shared files: CLAUDE.md block, STATUS.md, glossary, helper index, layer map, contracts, ADRs, quality baseline, topic learnings, specification
 
 These files carry state between short-lived agents. Ownership is defined in `agent-process-and-escalation.md` (File ownership). Keep each one small: they are read into many contexts, so every line costs. Starter versions are in the `init-project` skill's `templates/` folder.
 
@@ -28,13 +28,14 @@ Rules:
 **Purpose**: let a project keep the cQAS folders where it already keeps such files.
 
 ```json
-{"folders": {"adr": "docs/adr"}}
+{"folders": {"adr": "docs/adr"}, "spec": {"tests": ["tests/**"], "cap": 150}}
 ```
 
 Rules:
-- Keys: `adr`, `contracts`, `docs`. Values: a folder inside the project (relative, no `..`, not under `.claude/`, `.cqas/` or `.git/`). Two keys may not map to the same folder.
+- `folders` keys: `adr`, `contracts`, `docs`. Values: a folder inside the project (relative, no `..`, not under `.claude/`, `.cqas/` or `.git/`). Two keys may not map to the same folder.
 - Every path in this spec, in the templates and in the agents' prompts is written in the default layout. With a mapping, a path that starts with a key means the mapped folder: `adr/0007-x.md` → `docs/adr/0007-x.md`; `docs/learnings/` → `<docs folder>/learnings/`. `STATUS.md` and `CLAUDE.md` stay at the project root.
 - The startup check names a non-default layout in its context line (`folders: adr/ → docs/adr/`) and stops on an invalid file. The ownership hook protects the mapped and the default paths.
+- `spec` (optional, read by `cqas-spec.py`): `tests`, a non-empty list of globs for the files searched for clause citations (default: common test folders and file names: `tests/**`, `test/**`, `spec/**`, `**/__tests__/**`, `**/test_*.*`, `**/*_test.*`, `**/*.test.*`, `**/*.spec.*`, `**/*Test.*`, `**/*Tests.*`); `cap`, the maximum lines per spec section (default 150). Other keys are invalid; the startup check stops on them as on a bad folder.
 - No agent writes the file once it exists. Moving a folder means: move the files, update the mapping and the sandbox `denyWrite` paths, in one commit by the human.
 
 ---
@@ -300,4 +301,39 @@ Rules:
 - `applies-to` omitted means every role except the test and survey agents. The orchestrator names topics in briefs; agents load only those. Test and survey agents get only topics whose `applies-to` names them explicitly, and such topics hold no implementation details of the project.
 - The reviewer flags entries past their review date, and entries that contradict each other or a contract.
 - Agents may suggest a learning session in their returns; only the learner writes.
+
+---
+
+## Specification (`docs/spec/`, optional)
+**Writer**: the architect, in spec mode, recording what the human decided (`skills/spec-index`). **Generated**: `docs/spec-index.md` and `docs/spec-clauses.tsv`, by `scripts/cqas-spec.py`; unowned, never edited by hand. **Readers**: the architect and the human read the files; the orchestrator reads the index and table and only the sections a task needs; every other agent sees only clauses quoted in its brief. Design: `large-spec-handling.md`.
+
+```
+docs/spec/_cross-cutting.md    rules that truly span modules
+docs/spec/<module>.md          one per module / bounded context
+docs/spec/archive/<module>.md  retired clauses
+docs/spec-index.md             generated: next-id per module, one line per section
+docs/spec-clauses.tsv          generated: id, file, line, hash, citing tests
+```
+
+```markdown
+## Invoices
+How invoices are issued and numbered.
+
+[SPEC-billing-12] An Invoice is issued only for a paid Order.
+[SPEC-billing-13] Invoice numbers are gapless per calendar year.
+```
+
+Archive entry:
+```markdown
+[SPEC-billing-4] Invoices are issued on shipment.
+retired: 2026-12-02   reason: replaced by SPEC-billing-12   adr: adr/0009-invoice-on-payment.md
+```
+
+Rules:
+- A clause starts its own line with `[SPEC-<module>-<n>]` (module in lower case, words joined by `-`; `cross-cutting` for `_cross-cutting.md`) and runs to the next blank line, heading or clause. Markers inside code fences don't count.
+- A section runs from a `#` or `##` heading to the next one; the index lists each with file, IDs, the first sentence of its intro (the text before its first clause), owner (the file's module) and lines. A section over the cap fails the check.
+- `next-id` per module, in the index frontmatter, only grows. IDs are never renamed or reused; a clause moved to another file keeps its ID.
+- Hash: the first 12 hex digits of sha256 over the clause text without its marker, whitespace collapsed. Briefs quote clauses with ID and hash; `cqas-spec.py --hash <id>…` prints the current ones.
+- Tests cite a clause as `SPEC-billing-12`, or `SPEC_billing_12` in a name, in the files matched by the `spec.tests` globs.
+- `cqas-spec.py --check` fails on: malformed markers, duplicate IDs, IDs both live and archived, IDs at or above `next-id`, IDs below it that are in neither the spec nor the archive (deleted without archiving), clauses without a citing test, tests citing unknown or retired IDs, sections over the cap, generated files missing or out of date. Run it in CI; the reviewer runs it in code-review, and the startup check shows a one-line summary as a warning.
 

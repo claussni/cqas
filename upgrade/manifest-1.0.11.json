@@ -1,0 +1,93 @@
+{
+  "version": "1.0.11",
+  "files": [
+    "STATUS.md",
+    "docs/architecture.md",
+    "docs/glossary.md",
+    "docs/helpers.md",
+    "docs/quality-appendix.md",
+    "docs/learnings/_index.md"
+  ],
+  "sections": {
+    "docs/architecture.md": [
+      "## Architect pass"
+    ]
+  },
+  "dirs": [
+    "contracts",
+    "adr",
+    "docs/learnings"
+  ],
+  "adoption": {
+    "files": [
+      "docs/quality-baseline.md"
+    ],
+    "sections": {
+      "STATUS.md": [
+        "## Adoption",
+        "## Backlog"
+      ]
+    }
+  },
+  "changes": {
+    "project": true,
+    "rules": []
+  },
+  "hashes": {
+    "CHANGELOG.md": "4f419b97686ab1935c04248ac316c7142b3b7b9e5e2114cc1389c2678ef3a6e9",
+    "agents/architect.md": "39b29a72b4e18dcdc8032ed812914d30a370c338b2400534463e8c40ac7a26fe",
+    "agents/doc-agent.md": "0f32557edf7a53bbefd1054451f6ad8cd8b40670d86cb9ffb6b6f24ce30d266d",
+    "agents/learner.md": "75cfa03cb4427ee1eb2f5c5eccef85853bc38cf2076e3602586bb5ad64d2a67c",
+    "agents/module-owner.md": "54286a34b494c4a879d03cd4796ff44c94dc8ac0c51bad2e2b2946697f595d8d",
+    "agents/orchestrator.md": "a87ddc92519bab667e67745e08a128ac9b71de64a123ffa92671c0aa1b9faf9d",
+    "agents/reviewer.md": "f3e913324540b3a4fc49d0770b34b78fb1d1f98137f9eba2db1719c70a184a68",
+    "agents/survey-agent.md": "188af2675103f66a351b9293bda433b0c622410ef0735af00cd6709fe5f04c99",
+    "agents/test-agent.md": "67c0d038351555f19fa495019c29fed0e96efda506aa71623969c3997e798898",
+    "hooks/hooks.json": "a46be851ffa0aa1097fec312beb4fb919d34e416be96a1dc0ef675b1c9ff2ffd",
+    "hooks/ownership.json": "2ef6cfbf96bef852792c81e6005d3f49307bf6420308ae5e1c64796857753c97",
+    "scripts/cqas-check.py": "d97beaf18fba7bb1ac640b2675303bce4324dc2448ae3c04596054c797b0f6f7",
+    "scripts/cqas-ownership.py": "2dc10ac9f6b1065484e5eeb81b2bed9fbb31ba2fcb59af8a953c2e6af9c4efa2",
+    "scripts/cqas-spec.py": "d78587faba2d2fb8c78025fc200627ce1061cc8237612250514d37aa947b491d",
+    "scripts/cqas_layout.py": "3aac3b1b8feff240caef4506f121608902e1bb6b5724b1349f0d4b2bc46b9ce7",
+    "skills/agent-process/SKILL.md": "437500ce915c5192cba8de0d3f854ae1f75ca5b857f7f313a897bd9d7c15122b",
+    "skills/agent-process/references/agent-context-boundaries.md": "5d8e93441d70237032b05d6cd997cedc042148aaa04a7fb198b75b84f340c2f6",
+    "skills/agent-process/references/agent-process-and-escalation.md": "9a579b2338038fb604cca862d89bffb5cb0c6071c48ac99ecee6458a73088845",
+    "skills/agent-process/references/escalation-template.md": "03a43e9393c597c0607b143acda0b4d8892a2ff893a8cf93d959e8034c6d5eb4",
+    "skills/agent-process/references/existing-project-adoption.md": "08e46f01877fe07a641641b6efebbb81484d065a9bb73d01568c40e80215adce",
+    "skills/agent-process/references/file-ownership-enforcement.md": "764946f3c18bb6e4853431aa4a2157f2b6bceb30cb9fb8305bb2d0e84b36c0ca",
+    "skills/agent-process/references/large-spec-handling.md": "af92e9b7c72327f8ef98745c6cc6e90e72735f5d7580b5b4df9a4ddf0b16e981",
+    "skills/agent-process/references/shared-files-spec.md": "99cf676f47308439756d9ea12e2ecb13dc22c5b66d6ad3e3aa3933c1dc0d216f",
+    "skills/agent-process/references/skill-layering-and-feedback.md": "8643b8b8de195a6f2e5afee6bba634fa953436c43ec71bd508051def9b74622c",
+    "skills/agent-process/references/upgrade-path.md": "8bfc984d1d73df33d15c0896313b099c18defe2aa62db67ff69898dd7d1a30dd",
+    "skills/architect/SKILL.md": "4c22e8c18401080aab2d76c0155a98ae823f6088fc65a05a45dc9d8deff8dc72",
+    "skills/init-project/SKILL.md": "648f37ba26b546f2116eb9ce0190e6a2da10f4d021f881f566f80d1448838451",
+    "skills/init-project/templates/CLAUDE.md.snippet": "80a94208a6c4f136bda0b5a60a06d3b35f36e8420717423fe33f2590175feea2",
+    "skills/init-project/templates/STATUS.adoption.md": "d21673ae173aaf6617a00f8b7fa852a0e3f34295049be873e6984a648e1cd62e",
+    "skills/init-project/templates/STATUS.md": "d63db3875f01f0f448aeead18c24caca1151a0855c755f44df00b8c3f10a3eba",
+    "skills/init-project/templates/adr/0000-template.md": "67aa4910f9a82963e809fa5c93c8bda51efa4a87896ed9525233ec55efe39bf3",
+    "skills/init-project/templates/contracts/_template.md": "42003cea6ae4b7770c269e3e4c0dba59d838844f230aff60f0bed458c15f2c02",
+    "skills/init-project/templates/docs/architecture.md": "597c0029770d50730408b12932106aa677e4a3b9a4d58286c0a5c579d08db540",
+    "skills/init-project/templates/docs/glossary.md": "da4374349f657b91683b77c7c70416373701241003846573d6fc69e19d750e4d",
+    "skills/init-project/templates/docs/helpers.md": "4eebbab84fbe0019fc7f78b626c6cf4d1263d53579dca8a2b13f1f959677432a",
+    "skills/init-project/templates/docs/learnings/_index.md": "4230abd0c640fa184d0225b3935d3a72ec8e65baba01d15a90773d82a87afab2",
+    "skills/init-project/templates/docs/learnings/_template.md": "8d3e77d66074730944762649e6e39b9df264bf16d32e56333f57506a14522aa3",
+    "skills/init-project/templates/docs/quality-appendix.md": "e5bc21706ca1afa330c318e97429f16ec4b053c005802b3346dc587f5aa1232e",
+    "skills/init-project/templates/docs/quality-baseline.md": "9c736ba36b2dc5753d53973966304bc38e1c5fb55e4b66ba3c0c3b23c82621df",
+    "skills/init-project/templates/docs/spec/_cross-cutting.md": "fb4c54f8471497637e5f00851a5f8aa3542b0e4281c535a99680630c8bdcb9fb",
+    "skills/learn/SKILL.md": "22a3e77a2b4fb07bccc722c637b944261517c2ed22447ffce4abe55d22822353",
+    "skills/orchestrator/SKILL.md": "f27c4f83bf6b304a5aa5001a6ddad6cc8eeb6dfb0594b403d571cec69d7103d7",
+    "skills/quality-criteria/SKILL.md": "ab95c49b2a8ba12b2a34a6164f56858aee92afb55a86030bdff9404c612dfecf",
+    "skills/quality-criteria/references/agent-code-size-levers.md": "e7bb11a6ab0493b48aeda1d79d2519756ddfe79f81267cc4b898feb0aa2ad3e3",
+    "skills/quality-criteria/references/code-quality-criteria.md": "005c4407c9144f144a390ca218d508de39d35e799febc40c22353a309131b98b",
+    "skills/review/SKILL.md": "ac8cc53b7bf7cdab88367bc88be37ee9f45f3195aa471cdc17382dbe48d1b169",
+    "skills/spec-index/SKILL.md": "56f8379cc52b803cac676b05c6fee5983f6c460f74105310fefa6037ab3ed7f4"
+  },
+  "optional": {
+    "dirs": [
+      "docs/spec"
+    ],
+    "files": [
+      "docs/spec/_cross-cutting.md"
+    ]
+  }
+}

@@ -197,6 +197,33 @@ class OwnershipTest(unittest.TestCase):
         self.assertDenied(self.hook("Edit", "module-owner", file_path="adr/0001.md"))
         self.assertIsNone(self.hook("Edit", "module-owner", file_path="src/a.py"))
 
+    def test_spec_owned_by_architect(self):
+        self.write("docs/spec/billing.md", "x")
+        self.assertIsNone(self.hook("Edit", "cqas:architect", file_path="docs/spec/billing.md"))
+        self.assertIsNone(self.hook("Write", "architect", file_path="docs/spec/archive/billing.md"))
+        for agent in ("cqas:module-owner", "cqas:orchestrator", "cqas:doc-agent", "cqas:test-agent"):
+            self.assertDenied(self.hook("Edit", agent, file_path="docs/spec/billing.md"), "architect")
+        self.assertDenied(self.hook("Edit", None, file_path="docs/spec/billing.md"), "main session")
+
+    def test_main_session_creates_cross_cutting_spec_once(self):
+        self.assertIsNone(self.hook("Write", None, file_path="docs/spec/_cross-cutting.md"))
+        self.assertDenied(self.hook("Write", None, file_path="docs/spec/billing.md"))
+        self.write("docs/spec/_cross-cutting.md", "x")
+        self.assertDenied(self.hook("Write", None, file_path="docs/spec/_cross-cutting.md"))
+
+    def test_generated_spec_files_unowned(self):
+        for rel in ("docs/spec-index.md", "docs/spec-clauses.tsv"):
+            self.write(rel, "x")
+            for agent in (None, "cqas:test-agent", "cqas:architect"):
+                self.assertIsNone(self.hook("Write", agent, file_path=rel), (rel, agent))
+
+    def test_spec_in_moved_docs_folder(self):
+        self.write(".cqas/config.json", json.dumps({"folders": {"docs": "documentation"}}))
+        self.assertDenied(self.hook("Edit", "cqas:module-owner",
+                                    file_path="documentation/spec/billing.md"), "architect")
+        self.assertIsNone(self.hook("Write", "cqas:module-owner",
+                                    file_path="documentation/spec-index.md"))
+
     def test_other_tools_pass(self):
         self.assertIsNone(self.hook("Bash", "module-owner", command="echo x > STATUS.md"))
 

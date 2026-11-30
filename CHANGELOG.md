@@ -1,5 +1,24 @@
 # Changelog
 
+## 1.0.11 — 2026-11-30
+Large specifications stay addressable: no agent reads them whole.
+
+- New architect mode `spec` (`/cqas:architect spec`), with the `spec-index` skill (read in this mode only): brings an existing specification into `docs/spec/<module>.md` and `docs/spec/_cross-cutting.md` (sub-mode adopt) or applies changes the human decided (update), in two stops, spec-1 (module assignment, conflicts) and spec-2 (ID map, archive moves). Every clause gets a stable ID, `[SPEC-<module>-<n>]`; retired clauses move to `docs/spec/archive/`; IDs are never reused. After adopt mode, the architect offers spec mode when the document survey found a specification. Design: `references/large-spec-handling.md`.
+- New `scripts/cqas-spec.py`: generates `docs/spec-index.md` (next-id per module, one line per section) and `docs/spec-clauses.tsv` (id, file, line, hash, citing tests); `--check` fails on malformed or duplicate IDs, IDs both live and archived, IDs at or above next-id or deleted without archiving, clauses without tests, tests citing unknown or retired IDs, sections over the cap and stale generated files; `--hash` prints clause hashes. Optional `"spec": {"tests": [...], "cap": 150}` in `.cqas/config.json`, validated by `cqas_layout.py`.
+- Ownership: `docs/spec/**` → architect; the generated files stay unowned. `init-project` may create `docs/spec/_cross-cutting.md` once; the sandbox block adds `./docs/spec/**`.
+- Orchestrator: quotes the clauses a task needs, with ID and hash, at the top of each brief, repeats the acceptance criteria at the end, names no spec file; checks the hashes before accepting a return and escalates changed clauses. Module owners and the doc agent never open `docs/spec/`; the test agent writes tests from quoted clauses only and cites their IDs; the reviewer runs `cqas-spec.py --check` in code-review; the survey agent lists spec sections and candidate owners.
+- Startup check: with `docs/spec/`, a one-line spec summary as a warning, never a stop; an invalid `spec` key in `.cqas/config.json` stops, like an invalid folder.
+- `init-project`: no spec files by default; asks whether the project has or wants a specification, and offers a CI step for `cqas-spec.py --check`. `upgrade` adds nothing for the spec unasked.
+
+### Project changes
+- CLAUDE.md block: replaced (architect `spec` mode; `docs/spec/` among the owned files)
+- docs/spec/: optional; add `_cross-cutting.md` only if the project has or wants a specification (the architect brings it in with `/cqas:architect spec`)
+- .cqas/config.json: optional `"spec"` key (`tests` globs, `cap`), added by the user
+- .claude/settings.json: with a specification, add `./docs/spec/**` to the sandbox `denyWrite` paths (added by the user; optional)
+
+### Rule changes
+- none
+
 ## 1.0.10 — 2026-11-30
 A project being adopted may run without a quality baseline until its generator exists.
 

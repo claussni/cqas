@@ -38,6 +38,7 @@ Existing specifications, requirements, plans and roadmaps, ADRs, design docs, RE
 4. **Decisions**: choices with their reasons and rejected alternatives, if given.
 5. **Domain terms**: terms with their definitions, if given.
 6. **Plans**: work described as future or planned. Keep these separate from behaviour; they are not facts about the code.
+7. **Spec sections**: for a specification, list its sections (heading, `path#section`, size in lines) and the module or area each one is about, as a candidate owner from the document's own words. The architect uses this to bring the spec into spec mode.
 
 ### Across documents
 - Note where documents contradict each other, with both sources.
@@ -52,6 +53,7 @@ BOUNDARIES:   <named part | claimed ownership | source>
 DECISIONS:    <decision | reason | alternatives | source>
 TERMS:        <term | definition | source; synonyms grouped>
 PLANS:        <planned work | source | apparent status>
+SPEC SECTIONS: <section | path#section | lines | candidate owner module (evidence); "none" if no spec>
 CONTRADICTIONS: <claim A (source) vs. claim B (source)>
 GAPS:         <what the documents leave unclear, or referenced documents you couldn't see>
 ```

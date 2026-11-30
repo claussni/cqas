@@ -231,6 +231,52 @@ class CheckTest(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertIn("files complete", self.context(r))
 
+    def test_no_spec_folder_adds_nothing(self):
+        self.project_files()
+        r = self.run_check()
+        self.assertEqual(self.context(r), "cQAS: project 1.0.6 = plugin 1.0.6, files complete")
+
+    def test_spec_findings_warn_not_stop(self):
+        self.project_files()
+        write(self.project, "docs/spec/billing.md", "# Billing\n\n[SPEC-billing-1] Rule.\n")
+        r = self.run_check()
+        self.assertEqual(r.returncode, 0, r.stderr)
+        out = json.loads(r.stdout)
+        self.assertIn("spec: 1 without tests, 2 generated files — run cqas-spec.py --check",
+                      out["systemMessage"])
+        self.assertEqual(self.run_check(event=None).returncode, 0)
+        r = self.run_check(args=["--context"])
+        self.assertEqual((r.returncode, r.stdout), (0, ""))
+
+    def test_clean_spec_is_complete(self):
+        self.project_files()
+        write(self.project, "docs/spec/billing.md", "# Billing\n\n[SPEC-billing-1] Rule.\n")
+        write(self.project, "tests/test_billing.py", "# SPEC-billing-1\n")
+        env = dict(os.environ, CLAUDE_PROJECT_DIR=self.project)
+        subprocess.run([sys.executable, os.path.join(REPO, "scripts", "cqas-spec.py")],
+                       env=env, check=True, capture_output=True)
+        r = self.run_check()
+        self.assertEqual(self.context(r), "cQAS: project 1.0.6 = plugin 1.0.6, files complete")
+
+    def test_spec_in_moved_docs_folder_warns(self):
+        self.project_files()
+        write(self.project, ".cqas/config.json", json.dumps({"folders": {"docs": "documentation"}}))
+        for f in FILES:
+            if f.startswith("docs/"):
+                write(self.project, "documentation/" + f[5:], "# x\n")
+        write(self.project, "documentation/architecture.md", "# Map\n\n## Architect pass\nnone\n")
+        write(self.project, "documentation/spec/billing.md", "# Billing\n\n[SPEC-billing-1] Rule.\n")
+        r = self.run_check()
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("spec: 1 without tests", json.loads(r.stdout)["systemMessage"])
+
+    def test_invalid_spec_config_stops(self):
+        self.project_files()
+        write(self.project, ".cqas/config.json", json.dumps({"spec": {"cap": -1}}))
+        r = self.run_check()
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("spec.cap", r.stderr)
+
     def test_moved_adr_folder(self):
         self.project_files()
         os.rename(os.path.join(self.project, "adr"), os.path.join(self.project, "docs/adr"))

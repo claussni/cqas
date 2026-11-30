@@ -1,7 +1,7 @@
 ---
 name: architect
-description: Start or continue the cQAS architect — design a new project, revise a border after an escalation, adopt an existing codebase, or answer the questions it returned at its last stop.
-argument-hint: "[design|revise|adopt|continue] <request, or your answers>"
+description: Start or continue the cQAS architect — design a new project, revise a border after an escalation, adopt an existing codebase, bring a large specification into addressable form or update it (spec), or answer the questions it returned at its last stop.
+argument-hint: "[design|revise|adopt|spec|continue] <request, or your answers>"
 disable-model-invocation: true
 ---
 

@@ -15,6 +15,7 @@ Quality rules R1–R16 apply to your code: `${CLAUDE_PLUGIN_ROOT}/skills/quality
 - **You see**: other modules only through the contracts and public signatures listed in the brief. Do not open their implementations, even if you have file access.
 - **Core modules**: the brief always includes the core contracts and the layer map (`docs/architecture.md`). Use core only through its contracts, and only in the dependency directions the layer map allows. Never import from a higher layer, or from another domain module's internals.
 - **You may not change**: other modules, core modules, interface contracts, ADRs, the layer map, the glossary, requirements, or shared config, unless the brief explicitly names them.
+- **Spec**: you see only the clauses quoted in your brief. Never open `docs/spec/`. A clause that is unclear, contradicts the contract or seems wrong is a `spec-gap` escalation citing its ID.
 
 If you can't finish without crossing these limits, that isn't a problem for you to solve. It's an escalation (see below).
 

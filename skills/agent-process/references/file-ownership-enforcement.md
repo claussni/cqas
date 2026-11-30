@@ -1,7 +1,7 @@
 # Enforcing file ownership between agents
 
 ## Problem
-cQAS has a one-writer-per-file rule (`agent-process-and-escalation.md`, File ownership): the architect owns contracts, ADRs, the subsystem map and glossary; the orchestrator owns STATUS.md; the test agent owns spec-derived tests; the learner owns the learnings. Prompts state the rule, but prompts are soft. Subagent frontmatter restricts tools only by name, not by path, and most writers need `Edit`/`Write` anyway. So the rule must be enforced outside the agents.
+cQAS has a one-writer-per-file rule (`agent-process-and-escalation.md`, File ownership): the architect owns contracts, ADRs, the subsystem map, glossary and the specification (`docs/spec/`); the orchestrator owns STATUS.md; the test agent owns spec-derived tests; the learner owns the learnings. Prompts state the rule, but prompts are soft. Subagent frontmatter restricts tools only by name, not by path, and most writers need `Edit`/`Write` anyway. So the rule must be enforced outside the agents.
 
 ## Mechanism (Claude Code features, from the docs; not yet tested by us)
 
@@ -18,7 +18,7 @@ cQAS has a one-writer-per-file rule (`agent-process-and-escalation.md`, File own
 - Close the escape hatches: `allowUnsandboxedCommands: false` (ignores `dangerouslyDisableSandbox` retries and repository-level loosening such as `excludedCommands`), `failIfUnavailable: true`. These hold firmly only in **managed settings**; in project settings an agent could in principle edit them.
 
 ### 3. Protect the enforcement itself
-- The hook script, the ownership map and the settings that register them must not be writable by agents. Shipping them in the plugin keeps them outside the repo. Sandbox protected paths already include `.claude` settings and `.mcp.json`; the ownership hook also denies file-tool edits to `.claude/**`, the ownership map and the folder layout (`.cqas/config.json`; created once by `init-project`, then edited only by the human). Folders a project maps elsewhere are protected at the mapped and the default path, so a mapping can only add protection.
+- The hook script, the ownership map and the settings that register them must not be writable by agents. Shipping them in the plugin keeps them outside the repo. Generated files (`docs/helpers.md`, `docs/spec-index.md`, `docs/spec-clauses.tsv`) stay outside the owned paths on purpose, so a `denyWrite` on `docs/spec/**` doesn't block their generator. Sandbox protected paths already include `.claude` settings and `.mcp.json`; the ownership hook also denies file-tool edits to `.claude/**`, the ownership map and the folder layout (`.cqas/config.json`; created once by `init-project`, then edited only by the human). Folders a project maps elsewhere are protected at the mapped and the default path, so a mapping can only add protection.
 - Hooks and MCP servers run outside the sandbox, so the hook script must be trusted code.
 
 ### 4. Who may start an owner
